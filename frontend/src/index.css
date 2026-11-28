@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  h1, h2, h3 { @apply font-serif text-ink; }
+  :focus-visible { @apply outline-none ring-2 ring-forest-500 ring-offset-2 ring-offset-paper; }
+  ::selection { @apply bg-forest-100; }
+}
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8; }
+  .card { @apply rounded-xl border border-line bg-white; }
+  .label { @apply mb-1.5 block text-sm font-medium text-ink-soft; }
+  .input {
+    @apply block w-full rounded-lg border border-line-strong bg-white px-3.5 py-2.5 text-[15px] text-ink
+      placeholder:text-ink-faint transition focus:border-forest-500 focus:outline-none focus:ring-2 focus:ring-forest-100
+      disabled:cursor-not-allowed disabled:bg-paper-deep disabled:text-ink-muted;
+  }
+  .input-error { @apply border-red-400 focus:border-red-500 focus:ring-red-100; }
+  .ipa { @apply font-ipa; }
+  .prose-entry p { @apply leading-relaxed; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
