@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { ArrowLeft, BookOpen, ChevronRight, Home, Info, Languages, NotebookPen, ShieldCheck, User, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, ChevronRight, Home, Info, Languages, NotebookPen, ShieldCheck, X } from 'lucide-react'
 import { api } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import Avatar from './Avatar'
@@ -49,7 +49,6 @@ export default function Sidebar({ open, onClose }) {
     { lang: true, label: 'Language', icon: Languages },
     { to: '/about', label: 'About Us', icon: Info },
     { to: '/contribute', label: 'Be a Contributor', icon: NotebookPen },
-    { to: user ? '/profile' : '/login', label: 'Account / Profile', icon: User },
   ]
   const extra = [
     isContributor && { to: '/workspace', label: 'My Workspace', icon: BookOpen },

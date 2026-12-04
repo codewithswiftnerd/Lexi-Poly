@@ -14,8 +14,8 @@ export default function Home() {
 
   return (
     <section className="relative -mt-16 flex min-h-[100svh] items-center overflow-hidden pt-16">
-      <div className="absolute inset-0 -z-10 bg-[url('/hero-landscape.svg')] bg-cover bg-bottom" aria-hidden />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-paper/70 via-paper/30 to-transparent" aria-hidden />
+      <div className="absolute inset-0 -z-10 bg-[url('/hero-bamboo.jpg')] bg-cover bg-center" aria-hidden />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-paper/80 via-paper/60 to-paper/40" aria-hidden />
 
       <div className="container-page w-full pb-[18vh]">
         <div className="mx-auto max-w-3xl text-center">
