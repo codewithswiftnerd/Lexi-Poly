@@ -52,7 +52,7 @@ export function Login() {
     <AuthCard
       title="Welcome back"
       subtitle="Log in to contribute or manage your account."
-      footer={<>New to Lexi-Poly? <Link to={`/register${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`} className="font-medium text-forest-700 hover:underline">Create an account</Link></>}
+      footer={<>New to Pikamus? <Link to={`/register${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`} className="font-medium text-forest-700 hover:underline">Create an account</Link></>}
     >
       <form onSubmit={submit} className="space-y-4" noValidate>
         {error && <Alert tone="error">{error}</Alert>}

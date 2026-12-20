@@ -79,6 +79,9 @@ def submit_entries(user, entry_ids, note=""):
     entries = list(
         LexicalEntry.objects.select_for_update().filter(pk__in=entry_ids, contributor=user)
     )
+    limit = settings.MAX_ENTRIES_PER_SUBMISSION
+    if len(set(entry_ids)) > limit:
+        raise ValidationError(f"You can submit at most {limit} words at a time. Please submit the rest in another batch.")
     if len(entries) != len(set(entry_ids)):
         raise ValidationError("Some selected entries were not found in your workspace.")
     not_draft = [e.headword for e in entries if e.status != EntryStatus.DRAFT]
@@ -95,8 +98,9 @@ def submit_entries(user, entry_ids, note=""):
     for e in entries:
         e.status = EntryStatus.SUBMITTED
         e.submitted_at = now
+        e.stage_started_at = now
         e.submission = submission
-        e.save(update_fields=["status", "submitted_at", "submission", "updated_at"])
+        e.save(update_fields=["status", "submitted_at", "stage_started_at", "submission", "updated_at"])
     return submission
 
 
@@ -106,7 +110,9 @@ def _refresh_submission(submission_id):
     sub = Submission.objects.filter(pk=submission_id).first()
     if sub is None:
         return
-    pending = sub.entries.filter(status=EntryStatus.SUBMITTED).exists()
+    pending = sub.entries.filter(
+        status__in=[EntryStatus.SUBMITTED, EntryStatus.REVIEWED, EntryStatus.APPROVED]
+    ).exists()
     new_status = Submission.Status.RECEIVED if pending else Submission.Status.PROCESSED
     if sub.status != new_status:
         sub.status = new_status
@@ -129,6 +135,7 @@ def publish(entry, user):
     entry.published_at = timezone.now()
     entry.published_by = user
     entry.archived_at = None
+    entry.stage_started_at = None
     entry.last_edited_by = user
     entry.save()
     _refresh_submission(entry.submission_id)
@@ -149,7 +156,9 @@ def archive(entry, user, reason=ArchiveEntry.Reason.OTHER, notes=""):
     )
     entry.status = EntryStatus.ARCHIVED
     entry.archived_at = timezone.now()
-    entry.last_edited_by = user
+    entry.stage_started_at = None
+    if user is not None:  # automatic archiving (expired window) has no acting user
+        entry.last_edited_by = user
     entry.save()
     _refresh_submission(entry.submission_id)
     return entry
@@ -168,7 +177,10 @@ def restore(entry, user, to_status=EntryStatus.SUBMITTED):
         record.save(update_fields=["restored_at", "restored_by", "updated_at"])
     entry.status = EntryStatus.SUBMITTED
     entry.archived_at = None
+    entry.stage_started_at = timezone.now()
     entry.save()
+    # A restored word goes through review again, so earlier decisions no longer count.
+    entry.reviews.filter(is_current=True).update(is_current=False)
     if to_status == EntryStatus.PUBLISHED:
         publish(entry, user)
     else:

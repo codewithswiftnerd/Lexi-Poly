@@ -55,9 +55,9 @@ export default function SearchPage() {
 
             {data.count === 0 && (
               <div className="card">
-                <EmptyState icon={SearchX} title="No exact match found">
-                  We couldn't find “{data.query}”{dialectName ? ` in ${dialectName}` : ''}.
-                  {data.similar.length > 0 ? ' Did you mean one of these?' : ' Check the spelling or try another dialect.'}
+                <EmptyState icon={SearchX} title="Uh oh, we can't find your word in our databases">
+                  Nothing matches “{data.query}”{dialectName ? ` in ${dialectName}` : ''}.
+                  {data.similar.length > 0 ? ' Is it one of these?' : ' Check the spelling or try another dialect.'}
                 </EmptyState>
               </div>
             )}

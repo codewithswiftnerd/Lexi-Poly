@@ -12,7 +12,9 @@ from .storage import entry_audio_path, entry_image_path, select_audio_storage
 
 class EntryStatus(models.TextChoices):
     DRAFT = "draft", "Draft"
-    SUBMITTED = "submitted", "Submitted"
+    SUBMITTED = "submitted", "Submitted"  # waiting for reviewers
+    REVIEWED = "reviewed", "Accepted by reviewers"  # waiting for editors
+    APPROVED = "approved", "Approved by editors"  # waiting for the Editor-in-Chief
     PUBLISHED = "published", "Published"
     ARCHIVED = "archived", "Archived"
 
@@ -90,6 +92,8 @@ class LexicalEntry(TimeStampedModel):
     )
     submission = models.ForeignKey(Submission, null=True, blank=True, on_delete=models.SET_NULL, related_name="entries")
     submitted_at = models.DateTimeField(null=True, blank=True)
+    # When the entry entered its current review stage; the 1-month review window counts from here.
+    stage_started_at = models.DateTimeField(null=True, blank=True, db_index=True)
     published_at = models.DateTimeField(null=True, blank=True)
     published_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="published_entries"
@@ -203,6 +207,7 @@ class ArchiveEntry(TimeStampedModel):
 
     class Reason(models.TextChoices):
         REJECTED = "rejected", "Rejected submission"
+        EXPIRED = "expired", "No decision in time"
         DUPLICATE = "duplicate", "Duplicate"
         SUPERSEDED = "superseded", "Superseded"
         WITHDRAWN = "withdrawn", "Withdrawn from publication"

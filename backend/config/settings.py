@@ -1,4 +1,4 @@
-"""Django settings for Lexi-Poly."""
+"""Django settings for Pikamus."""
 import os
 from pathlib import Path
 
@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "apps.languages",
     "apps.contributors",
     "apps.dictionary",
+    "apps.editorial",
     "apps.exports",
 ]
 if USE_CLOUDINARY:
@@ -138,6 +139,9 @@ REST_FRAMEWORK = {
         "user": "600/minute",
         "auth": "10/minute",
     },
+    # Number of reverse proxies in front of Django (Railway = 1). Without this, rate limits
+    # can be dodged by sending a fake X-Forwarded-For header.
+    "NUM_PROXIES": int(os.getenv("NUM_PROXIES", "1")),
     "EXCEPTION_HANDLER": "apps.accounts.exceptions.api_exception_handler",
     # ?format= is used by the data export endpoint, not for renderer selection.
     "URL_FORMAT_OVERRIDE": None,
@@ -151,6 +155,13 @@ MAX_IMAGE_UPLOAD_MB = int(os.getenv("MAX_IMAGE_UPLOAD_MB", "5"))
 MAX_AUDIO_UPLOAD_MB = int(os.getenv("MAX_AUDIO_UPLOAD_MB", "10"))
 MAX_IMAGES_PER_ENTRY = int(os.getenv("MAX_IMAGES_PER_ENTRY", "6"))
 MAX_AUDIO_PER_ENTRY = int(os.getenv("MAX_AUDIO_PER_ENTRY", "3"))
+MAX_ENTRIES_PER_SUBMISSION = int(os.getenv("MAX_ENTRIES_PER_SUBMISSION", "20"))
+
+# Editorial workflow: how many approvals move a word (or application) on, how many rejections
+# archive it, and how many days reviewers/editors have before it is archived automatically.
+EDITORIAL_APPROVALS_REQUIRED = int(os.getenv("EDITORIAL_APPROVALS_REQUIRED", "2"))
+EDITORIAL_REJECTIONS_TO_ARCHIVE = int(os.getenv("EDITORIAL_REJECTIONS_TO_ARCHIVE", "3"))
+EDITORIAL_WINDOW_DAYS = int(os.getenv("EDITORIAL_WINDOW_DAYS", "30"))
 DATA_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
 

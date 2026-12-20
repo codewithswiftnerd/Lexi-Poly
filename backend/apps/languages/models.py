@@ -42,6 +42,12 @@ class Dialect(TimeStampedModel):
         help_text="Letters shown in the alphabet navigation, in order.",
     )
     is_active = models.BooleanField(default=True, db_index=True)
+    is_public = models.BooleanField(
+        default=True,
+        db_index=True,
+        help_text="Untick for a private library (e.g. a lone representative with no organisation). "
+        "Its words are only visible to its own contributors and administrators.",
+    )
     display_order = models.PositiveIntegerField(default=0)
 
     class Meta:

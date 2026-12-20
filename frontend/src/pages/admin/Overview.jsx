@@ -29,7 +29,9 @@ export default function Overview() {
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <Stat label="Pending applications" value={data.pending_applications} to="/admin/applications" />
             <Stat label="Open submissions" value={data.open_submissions} to="/admin/submissions" />
-            <Stat label="Entries awaiting review" value={data.entries.submitted} to="/admin/entries?status=submitted" />
+            <Stat label="With reviewers" value={data.entries.submitted} to="/admin/entries?status=submitted" />
+            <Stat label="With editors" value={data.entries.reviewed} to="/admin/entries?status=reviewed" />
+            <Stat label="Waiting for final approval" value={data.entries.approved} to="/admin/entries?status=approved" />
             <Stat label="Published entries" value={data.entries.published} to="/admin/entries?status=published" />
             <Stat label="Need IPA or part of speech" value={data.entries.needs_editorial} to="/admin/entries?needs_editorial=true" />
             <Stat label="Registered users" value={data.users} to="/admin/users" hint={`${data.entries.drafts} contributor drafts in progress`} />
@@ -38,7 +40,8 @@ export default function Overview() {
             {[
               ['/admin/entries/new', 'Add an entry directly'],
               ['/admin/languages', 'Manage languages and dialects'],
-              ['/admin/export', 'Export a dictionary PDF'],
+              ['/admin/roles', 'Appoint reviewers and editors'],
+              ['/admin/export', 'Export a dictionary (PDF or Word)'],
             ].map(([to, label]) => (
               <Link key={to} to={to} className="flex items-center justify-between px-5 py-3.5 text-sm hover:bg-paper">
                 {label} <ArrowRight className="h-4 w-4 text-ink-faint" />

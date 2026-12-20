@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { ArrowLeft, BookOpen, ChevronRight, Home, Info, Languages, NotebookPen, ShieldCheck, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, ChevronRight, ClipboardCheck, Home, Info, Languages, NotebookPen, PenLine, ShieldCheck, X } from 'lucide-react'
 import { api } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import Avatar from './Avatar'
 import Logo from './Logo'
+import TextSize from './TextSize'
 
 let clusterCache = null
 
@@ -15,7 +16,7 @@ let clusterCache = null
  * Profile picture sits at the bottom of the menu.
  */
 export default function Sidebar({ open, onClose }) {
-  const { user, isContributor, isAdmin } = useAuth()
+  const { user, isContributor, isAdmin, isReviewer, isEditor } = useAuth()
   const panelRef = useRef(null)
   const [langOpen, setLangOpen] = useState(false)
   const [cluster, setCluster] = useState(null)
@@ -52,6 +53,8 @@ export default function Sidebar({ open, onClose }) {
   ]
   const extra = [
     isContributor && { to: '/workspace', label: 'My Workspace', icon: BookOpen },
+    isReviewer && { to: '/review', label: 'Review words', icon: ClipboardCheck },
+    isEditor && { to: '/editorial', label: 'Editorial desk', icon: PenLine },
     isAdmin && { to: '/admin', label: 'Admin Dashboard', icon: ShieldCheck },
   ].filter(Boolean)
 
@@ -100,6 +103,7 @@ export default function Sidebar({ open, onClose }) {
               </>
             )}
           </nav>
+          <TextSize tabIndex={tab} />
           <Link to={user ? '/profile' : '/login'} tabIndex={tab} className="flex items-center gap-3 border-t border-line px-5 py-4 hover:bg-paper-deep">
             <Avatar user={user} size="lg" />
             <span className="min-w-0">

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { FileDown, FileSpreadsheet, FileText } from 'lucide-react'
+import { FileDown, FileSpreadsheet, FileText, FileType } from 'lucide-react'
 import { api, downloadBlob } from '../../api/client'
 import { useToast } from '../../context/ToastContext'
 import { useFetch } from '../../hooks/useFetch'
@@ -31,7 +31,7 @@ export default function Export() {
 
   return (
     <div className="max-w-3xl">
-      <PageHeader title="Export" subtitle="Generate a printable dictionary or download raw data for a dialect." />
+      <PageHeader title="Export" subtitle="Generate a printable dictionary (PDF or Word) or download the raw data for a dialect." />
       <div className="card mb-6 p-6">
         <Field label="Dialect" required>
           <DialectSelect dialects={dialects.data || []} value={dialect} onChange={setDialect} allowAll={false} aria-label="Dialect" />
@@ -61,6 +61,22 @@ export default function Export() {
         </div>
       </section>
 
+      <section className="card mb-6 p-6">
+        <div className="mb-5 flex items-start gap-3">
+          <FileType className="mt-0.5 h-5 w-5 text-forest-600" />
+          <div>
+            <h2 className="text-lg font-semibold">Dictionary in Word</h2>
+            <p className="text-sm text-ink-muted">The same A to Z layout as an editable Word file, with a cover page and a back page. Use it to add front pages, a foreword and acknowledgements before printing.</p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Checkbox label="Include images" checked={images} onChange={(e) => setImages(e.target.checked)} />
+          <Button onClick={() => run('docx', '/admin/exports/docx/', { dialect, images: images ? 'true' : 'false' })} loading={busy === 'docx'} disabled={!dialect || Boolean(busy)}>
+            <FileDown className="h-4 w-4" /> Generate Word file
+          </Button>
+        </div>
+      </section>
+
       <section className="card p-6">
         <div className="mb-5 flex items-start gap-3">
           <FileSpreadsheet className="mt-0.5 h-5 w-5 text-forest-600" />
@@ -71,7 +87,9 @@ export default function Export() {
         </div>
         <SelectInput label="Entries" value={dataStatus} onChange={(e) => setDataStatus(e.target.value)} className="sm:w-64">
           <option value="published">Published only</option>
-          <option value="submitted">Submitted (awaiting review)</option>
+          <option value="submitted">Submitted (with reviewers)</option>
+          <option value="reviewed">With editors</option>
+          <option value="approved">Waiting for final approval</option>
           <option value="archived">Archived</option>
           <option value="all">All except drafts</option>
         </SelectInput>

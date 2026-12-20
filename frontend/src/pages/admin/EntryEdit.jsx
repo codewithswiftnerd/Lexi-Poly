@@ -151,6 +151,7 @@ export default function EntryEdit() {
   if (!isNew && loaded.error) return <ErrorState error={loaded.error} onRetry={loaded.reload} />
 
   const status = entry?.status
+  const inReview = ['submitted', 'reviewed', 'approved'].includes(status)
   const credit = entry?.contributor_credit
 
   return (
@@ -163,7 +164,7 @@ export default function EntryEdit() {
         </div>
         {!isNew && (
           <div className="flex flex-wrap items-center gap-2">
-            <Badge status={status} />
+            <Badge status={status}>{entry.status_display}</Badge>
             {status === 'published' && (
               <Button as={Link} to={`/dictionary/${entry.dialect}/${entry.slug}`} variant="ghost" size="sm" target="_blank"><ExternalLink className="h-4 w-4" /> View public page</Button>
             )}
@@ -171,7 +172,7 @@ export default function EntryEdit() {
         )}
       </div>
 
-      {!isNew && entry.missing_fields.length > 0 && status === 'submitted' && (
+      {!isNew && entry.missing_fields.length > 0 && inReview && (
         <Alert tone="warn" className="mb-5">Missing: {entry.missing_fields.join(', ')}</Alert>
       )}
       {isNew && <Alert className="mb-5">Entries created here are attributed to you and start as “Submitted”. Publish them when ready.</Alert>}
@@ -221,13 +222,13 @@ export default function EntryEdit() {
               <Button variant="secondary" onClick={() => act('restore', { to_status: 'published' })} disabled={Boolean(acting)}>Restore & publish</Button>
             </>
           )}
-          {!isNew && ['submitted', 'published'].includes(status) && (
-            <Button variant="danger-ghost" onClick={() => { setArchiveForm({ reason: status === 'submitted' ? 'rejected' : 'withdrawn', notes: '' }); setArchiveOpen(true) }}>
-              <Archive className="h-4 w-4" /> {status === 'submitted' ? 'Reject / archive' : 'Archive'}
+          {!isNew && (inReview || status === 'published') && (
+            <Button variant="danger-ghost" onClick={() => { setArchiveForm({ reason: inReview ? 'rejected' : 'withdrawn', notes: '' }); setArchiveOpen(true) }}>
+              <Archive className="h-4 w-4" /> {inReview ? 'Reject / archive' : 'Archive'}
             </Button>
           )}
-          <Button type="submit" variant={status === 'submitted' ? 'secondary' : 'primary'} loading={saving && !acting}>{isNew ? 'Create entry' : 'Save changes'}</Button>
-          {!isNew && status === 'submitted' && (
+          <Button type="submit" variant={inReview ? 'secondary' : 'primary'} loading={saving && !acting}>{isNew ? 'Create entry' : 'Save changes'}</Button>
+          {!isNew && inReview && (
             <Button onClick={() => setPublishOpen(true)} disabled={saving}><Send className="h-4 w-4" /> Save & publish</Button>
           )}
         </div>

@@ -1,22 +1,28 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api/client'
 
-let cache = null
-let inflight = null
+const caches = {}
+const inflight = {}
 
-export function invalidateDialects() { cache = null; inflight = null }
+export function invalidateDialects() {
+  Object.keys(caches).forEach((k) => delete caches[k])
+  Object.keys(inflight).forEach((k) => delete inflight[k])
+}
 
-/** Public, active dialects from the database (never hardcoded). */
-export function useDialects() {
-  const [state, setState] = useState({ dialects: cache || [], loading: !cache, error: null })
+/**
+ * Active dialects from the database (never hardcoded).
+ * Pass scope "apply" on the Be a Contributor form: it also lists private libraries.
+ */
+export function useDialects(scope = '') {
+  const [state, setState] = useState({ dialects: caches[scope] || [], loading: !caches[scope], error: null })
   useEffect(() => {
-    if (cache) return undefined
+    if (caches[scope]) return undefined
     let alive = true
-    inflight = inflight || api.get('/languages/dialects/')
-    inflight
-      .then((data) => { cache = data; if (alive) setState({ dialects: data, loading: false, error: null }) })
-      .catch((error) => { inflight = null; if (alive) setState({ dialects: [], loading: false, error }) })
+    inflight[scope] = inflight[scope] || api.get('/languages/dialects/', scope ? { scope } : undefined)
+    inflight[scope]
+      .then((data) => { caches[scope] = data; if (alive) setState({ dialects: data, loading: false, error: null }) })
+      .catch((error) => { delete inflight[scope]; if (alive) setState({ dialects: [], loading: false, error }) })
     return () => { alive = false }
-  }, [])
+  }, [scope])
   return state
 }

@@ -19,7 +19,8 @@ SIMILARITY_THRESHOLD = 0.2
 
 def published_entries(dialect_slug=None):
     qs = LexicalEntry.objects.filter(
-        status=EntryStatus.PUBLISHED, dialect__is_active=True, dialect__cluster__is_active=True
+        status=EntryStatus.PUBLISHED, dialect__is_active=True, dialect__is_public=True,
+        dialect__cluster__is_active=True
     ).select_related("dialect")
     if dialect_slug:
         qs = qs.filter(dialect__slug=dialect_slug)
@@ -35,7 +36,7 @@ def clean_query(request, required=True):
 
 def dialect_param(request):
     slug = request.query_params.get("dialect", "").strip().lower()
-    if slug and not Dialect.objects.filter(slug=slug, is_active=True).exists():
+    if slug and not Dialect.objects.filter(slug=slug, is_active=True, is_public=True).exists():
         raise ValidationError({"dialect": ["Unknown dialect."]})
     return slug or None
 

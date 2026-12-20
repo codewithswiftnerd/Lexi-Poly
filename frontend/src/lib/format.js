@@ -1,5 +1,5 @@
 export const STATUS_LABELS = {
-  draft: 'Draft', submitted: 'Submitted', published: 'Published', archived: 'Archived',
+  draft: 'Draft', submitted: 'Submitted', reviewed: 'With editors', published: 'Published', archived: 'Archived',
   pending: 'Pending', approved: 'Approved', rejected: 'Rejected', received: 'Received', processed: 'Processed',
 }
 
@@ -15,7 +15,7 @@ export const RELATIONSHIPS = [
 ]
 
 export const ARCHIVE_REASONS = [
-  ['rejected', 'Rejected submission'], ['duplicate', 'Duplicate'], ['superseded', 'Superseded'],
+  ['rejected', 'Rejected submission'], ['expired', 'No decision in time'], ['duplicate', 'Duplicate'], ['superseded', 'Superseded'],
   ['withdrawn', 'Withdrawn from publication'], ['other', 'Other'],
 ]
 
@@ -41,3 +41,15 @@ export function groupDialects(dialects = []) {
   })
   return [...groups.entries()]
 }
+
+/** "3 days left", "closes today", "overdue" — for the one-month review window. */
+export function daysLeft(deadline) {
+  if (!deadline) return ''
+  const ms = new Date(deadline).getTime() - Date.now()
+  const days = Math.ceil(ms / 86400000)
+  if (days < 0) return 'past its deadline'
+  if (days === 0) return 'closes today'
+  return `${days} day${days === 1 ? '' : 's'} left`
+}
+
+export const ROLE_LABELS = { reviewer: 'Reviewer', editor: 'Editor', editor_in_chief: 'Editor-in-Chief' }

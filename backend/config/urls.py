@@ -17,6 +17,7 @@ urlpatterns = [
     path("api/dictionary/", include("apps.dictionary.urls")),
     path("api/contributors/", include("apps.contributors.urls")),
     path("api/workspace/", include("apps.dictionary.workspace_urls")),
+    path("api/editorial/", include("apps.editorial.urls")),
     path("api/admin/", include("config.admin_urls")),
 ]
 

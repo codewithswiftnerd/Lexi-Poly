@@ -184,11 +184,13 @@ class AdminStatsView(APIView):
         User = get_user_model()
         entries = LexicalEntry.objects.aggregate(
             submitted=Count("id", filter=Q(status=EntryStatus.SUBMITTED)),
+            reviewed=Count("id", filter=Q(status=EntryStatus.REVIEWED)),
+            approved=Count("id", filter=Q(status=EntryStatus.APPROVED)),
             published=Count("id", filter=Q(status=EntryStatus.PUBLISHED)),
             archived=Count("id", filter=Q(status=EntryStatus.ARCHIVED)),
             drafts=Count("id", filter=Q(status=EntryStatus.DRAFT)),
             needs_editorial=Count(
-                "id", filter=Q(status__in=[EntryStatus.SUBMITTED, EntryStatus.PUBLISHED]) & (Q(ipa="") | Q(part_of_speech=""))
+                "id", filter=Q(status__in=[EntryStatus.SUBMITTED, EntryStatus.REVIEWED, EntryStatus.APPROVED, EntryStatus.PUBLISHED]) & (Q(ipa="") | Q(part_of_speech=""))
             ),
         )
         return Response({

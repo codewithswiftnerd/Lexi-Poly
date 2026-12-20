@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { Archive, BookMarked, Download, FileStack, Inbox, LayoutDashboard, Languages, Users } from 'lucide-react'
+import { Archive, BookMarked, Download, FileStack, Inbox, LayoutDashboard, Languages, UserCog, Users } from 'lucide-react'
 
 const NAV = [
   ['/admin', 'Overview', LayoutDashboard, true],
@@ -8,6 +8,7 @@ const NAV = [
   ['/admin/entries', 'Entries', BookMarked],
   ['/admin/languages', 'Languages', Languages],
   ['/admin/users', 'Users', Users],
+  ['/admin/roles', 'Reviewers and editors', UserCog],
   ['/admin/archive', 'Archive', Archive],
   ['/admin/export', 'Export', Download],
 ]

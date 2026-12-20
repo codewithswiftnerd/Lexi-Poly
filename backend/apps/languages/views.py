@@ -18,6 +18,14 @@ def dialects_with_counts(qs):
 
 # ---- Public ----
 
+def wants_private(request):
+    """Signed-in users picking a dialect to apply for may also see private libraries."""
+    return request.query_params.get("scope") == "apply" and request.user.is_authenticated
+
+
+def visible_dialects(request, qs):
+    return qs if wants_private(request) else qs.filter(is_public=True)
+
 class PublicClusterListView(generics.ListAPIView):
     serializer_class = ClusterSerializer
     pagination_class = None
@@ -25,8 +33,9 @@ class PublicClusterListView(generics.ListAPIView):
     def get_queryset(self):
         from django.db.models import Prefetch
 
+        dialects = visible_dialects(self.request, Dialect.objects.filter(is_active=True))
         return LanguageCluster.objects.filter(is_active=True).prefetch_related(
-            Prefetch("dialects", queryset=dialects_with_counts(Dialect.objects.filter(is_active=True)))
+            Prefetch("dialects", queryset=dialects_with_counts(dialects))
         )
 
 
@@ -35,7 +44,8 @@ class PublicDialectListView(generics.ListAPIView):
     pagination_class = None
 
     def get_queryset(self):
-        return dialects_with_counts(Dialect.objects.filter(is_active=True, cluster__is_active=True))
+        qs = Dialect.objects.filter(is_active=True, cluster__is_active=True)
+        return dialects_with_counts(visible_dialects(self.request, qs))
 
 
 class PublicDialectDetailView(generics.RetrieveAPIView):
@@ -43,7 +53,7 @@ class PublicDialectDetailView(generics.RetrieveAPIView):
     lookup_field = "slug"
 
     def get_queryset(self):
-        return dialects_with_counts(Dialect.objects.filter(is_active=True, cluster__is_active=True))
+        return dialects_with_counts(Dialect.objects.filter(is_active=True, is_public=True, cluster__is_active=True))
 
 
 # ---- Admin ----

@@ -51,7 +51,7 @@ function validateHelpers(helpers) {
 export default function ContributeModal({ onClose }) {
   const { user, loading: authLoading, isContributor, refresh } = useAuth()
   const toast = useToast()
-  const { dialects } = useDialects()
+  const { dialects } = useDialects('apply')
   const apps = useFetch(() => (user ? api.get('/contributors/applications/') : Promise.resolve([])), [user?.id])
   const [step, setStep] = useState(1)
   const [form, setForm] = useState({ full_name: '', age: '', phone_number: '', email: '', village: '', district: '', state: 'Sarawak', dialect: '', reason: '' })

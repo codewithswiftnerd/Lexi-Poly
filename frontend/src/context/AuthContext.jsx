@@ -49,12 +49,18 @@ export function AuthProvider({ children }) {
     setUser(null)
   }, [])
 
-  const value = useMemo(() => ({
-    user, loading, login, register, logout, refresh, setUser,
-    isAuthenticated: Boolean(user),
-    isAdmin: Boolean(user?.is_admin),
-    isContributor: Boolean(user?.is_contributor),
-  }), [user, loading, login, register, logout, refresh])
+  const value = useMemo(() => {
+    const roles = (user?.editorial_roles || []).map((r) => r.role)
+    return {
+      user, loading, login, register, logout, refresh, setUser,
+      isAuthenticated: Boolean(user),
+      isAdmin: Boolean(user?.is_admin),
+      isContributor: Boolean(user?.is_contributor),
+      isReviewer: roles.includes('reviewer'),
+      isEditor: roles.includes('editor') || roles.includes('editor_in_chief'),
+      isChief: roles.includes('editor_in_chief'),
+    }
+  }, [user, loading, login, register, logout, refresh])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

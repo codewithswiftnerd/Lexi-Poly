@@ -16,6 +16,7 @@ from apps.dictionary.models import EntryStatus, LexicalEntry
 from apps.dictionary.serializers import contributor_info
 from apps.languages.models import Dialect
 
+from .docx_export import render_docx
 from .pdf_templates import get_template, list_templates
 from .pdf_templates.base import ExportDialect, ExportEntry
 
@@ -48,36 +49,57 @@ class TemplateListView(APIView):
         return Response(list_templates())
 
 
+def build_export(request):
+    """Shared by the PDF and Word exports: the dialect, its published entries and the image option."""
+    slug = request.query_params.get("dialect", "")
+    dialect = get_object_or_404(Dialect.objects.select_related("cluster"), slug=slug)
+    include_images = request.query_params.get("images", "true") != "false"
+    entries = [
+        ExportEntry(
+            headword=e.headword, ipa=e.ipa, part_of_speech=e.part_of_speech,
+            definition_ms=e.definition_ms, definition_en=e.definition_en,
+            example_sentence=e.example_sentence, example_ms=e.example_ms, example_en=e.example_en,
+            contributor=(contributor_info(e) or {}).get("name", ""),
+            image_loaders=[_image_loader(img.image) for img in e.images.all()],
+        )
+        for e in published_for_export(dialect)
+    ]
+    info = ExportDialect(
+        name=dialect.name, cluster=dialect.cluster.name, region=dialect.region or dialect.cluster.region,
+        description=dialect.description, alphabet=dialect.alphabet,
+    )
+    return dialect, info, entries, include_images
+
+
 class PdfExportView(APIView):
     """GET ?dialect=<slug>&template=classic&images=true → application/pdf"""
 
     permission_classes = [IsPlatformAdmin]
 
     def get(self, request):
-        slug = request.query_params.get("dialect", "")
-        dialect = get_object_or_404(Dialect.objects.select_related("cluster"), slug=slug)
         template = get_template(request.query_params.get("template", "classic"))
         if template is None:
             raise ValidationError({"template": ["Unknown template."]})
-        include_images = request.query_params.get("images", "true") != "false"
-
-        entries = [
-            ExportEntry(
-                headword=e.headword, ipa=e.ipa, part_of_speech=e.part_of_speech,
-                definition_ms=e.definition_ms, definition_en=e.definition_en,
-                example_sentence=e.example_sentence, example_ms=e.example_ms, example_en=e.example_en,
-                contributor=(contributor_info(e) or {}).get("name", ""),
-                image_loaders=[_image_loader(img.image) for img in e.images.all()],
-            )
-            for e in published_for_export(dialect)
-        ]
-        info = ExportDialect(
-            name=dialect.name, cluster=dialect.cluster.name, region=dialect.region or dialect.cluster.region,
-            description=dialect.description, alphabet=dialect.alphabet,
-        )
+        dialect, info, entries, include_images = build_export(request)
         pdf = template.render(info, entries, {"include_images": include_images})
         filename = f"{slugify(dialect.name)}-dictionary-{timezone.now():%Y%m%d}.pdf"
         response = HttpResponse(pdf, content_type="application/pdf")
+        response["Content-Disposition"] = f'attachment; filename="{filename}"'
+        return response
+
+
+class DocxExportView(APIView):
+    """GET ?dialect=<slug>&images=true → a Word file, so the editorial board can add front and back pages."""
+
+    permission_classes = [IsPlatformAdmin]
+
+    def get(self, request):
+        dialect, info, entries, include_images = build_export(request)
+        data = render_docx(info, entries, include_images)
+        filename = f"{slugify(dialect.name)}-dictionary-{timezone.now():%Y%m%d}.docx"
+        response = HttpResponse(
+            data, content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        )
         response["Content-Disposition"] = f'attachment; filename="{filename}"'
         return response
 

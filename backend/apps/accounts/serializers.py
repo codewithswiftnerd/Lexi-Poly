@@ -17,14 +17,21 @@ class UserSerializer(serializers.ModelSerializer):
     is_admin = serializers.BooleanField(source="is_platform_admin", read_only=True)
     is_contributor = serializers.BooleanField(source="is_approved_contributor", read_only=True)
     contributor_application_status = serializers.SerializerMethodField()
+    editorial_roles = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         fields = [
             "id", "email", "first_name", "last_name", "full_name", "date_joined",
-            "is_admin", "is_contributor", "contributor_application_status", "profile",
+            "is_admin", "is_contributor", "contributor_application_status", "editorial_roles", "profile",
         ]
         read_only_fields = ["id", "email", "date_joined"]
+
+    def get_editorial_roles(self, user):
+        return [
+            {"role": r.role, "dialect": r.dialect.slug, "dialect_name": r.dialect.name}
+            for r in user.editorial_roles.all()
+        ]
 
     def get_contributor_application_status(self, user):
         app = user.contributor_applications.order_by("-created_at").first()

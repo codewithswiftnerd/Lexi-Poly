@@ -18,6 +18,6 @@ class LanguageClusterAdmin(admin.ModelAdmin):
 
 @admin.register(Dialect)
 class DialectAdmin(admin.ModelAdmin):
-    list_display = ["name", "cluster", "slug", "is_active", "display_order"]
-    list_filter = ["cluster", "is_active"]
+    list_display = ["name", "cluster", "slug", "is_active", "is_public", "display_order"]
+    list_filter = ["cluster", "is_active", "is_public"]
     prepopulated_fields = {"slug": ("name",)}
