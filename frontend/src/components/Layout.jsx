@@ -31,7 +31,7 @@ export default function Layout() {
       {!isHome && (
         <footer className="border-t border-line py-8">
           <div className="container-page flex flex-col gap-2 text-sm text-ink-muted sm:flex-row sm:justify-between">
-            <p>© {new Date().getFullYear()} Lexi-Poly · Community language documentation</p>
+            <p>© {new Date().getFullYear()} Pikamus · Community language documentation</p>
             <div className="flex gap-4">
               <Link to="/about" className="hover:text-ink">About</Link>
               <Link to="/contribute" className="hover:text-ink">Contribute</Link>

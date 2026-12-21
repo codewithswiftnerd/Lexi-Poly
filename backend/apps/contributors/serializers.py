@@ -1,6 +1,7 @@
 from django.db import transaction
 from rest_framework import serializers
 
+from apps.accounts.notifications import notify_users, site_url
 from apps.languages.models import Dialect
 
 from .models import ContributorApplication, ContributorHelper
@@ -60,6 +61,13 @@ class ApplicationSerializer(serializers.ModelSerializer):
         application = ContributorApplication.objects.create(user=self.context["request"].user, **validated)
         for helper in helpers:
             ContributorHelper.objects.create(application=application, **helper)
+        editors = [r.user for r in application.dialect.editorial_roles.filter(role="editor").select_related("user")]
+        notify_users(
+            editors,
+            f"New application to contribute to {application.dialect.name}",
+            f"Hello {{name}},\n\n{application.full_name} has applied to contribute to {application.dialect.name}.\n\n"
+            f"{site_url('/editorial/applications')}",
+        )
         return application
 
 

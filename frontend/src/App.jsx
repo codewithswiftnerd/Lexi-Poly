@@ -10,6 +10,12 @@ import { Login, Register } from './pages/Auth'
 import Profile from './pages/Profile'
 import Workspace from './pages/Workspace'
 import NotFound from './pages/NotFound'
+import { ReviewQueue, ReviewWord } from './pages/Reviewer'
+import EditorLayout from './pages/editorial/EditorLayout'
+import EditorList from './pages/editorial/EditorList'
+import EditorWord from './pages/editorial/Word'
+import EditorApplications from './pages/editorial/Applications'
+import EditorArchive from './pages/editorial/ArchiveList'
 import AdminLayout from './pages/admin/AdminLayout'
 import AdminOverview from './pages/admin/Overview'
 import AdminUsers from './pages/admin/Users'
@@ -20,6 +26,7 @@ import AdminEntryEdit from './pages/admin/EntryEdit'
 import AdminLanguages from './pages/admin/LanguagesAdmin'
 import AdminArchive from './pages/admin/Archive'
 import AdminExport from './pages/admin/Export'
+import AdminRoles from './pages/admin/Roles'
 
 export default function App() {
   return (
@@ -45,6 +52,21 @@ export default function App() {
           <Route path="workspace/:id" element={<Workspace />} />
         </Route>
 
+        <Route element={<ProtectedRoute require="reviewer" />}>
+          <Route path="review" element={<ReviewQueue />} />
+          <Route path="review/:id" element={<ReviewWord />} />
+        </Route>
+
+        <Route element={<ProtectedRoute require="editor" />}>
+          <Route path="editorial" element={<EditorLayout />}>
+            <Route index element={<EditorList endpoint="/editorial/editor/for-review/" emptyTitle="Nothing to review right now" emptyText="Words appear here once two reviewers have accepted them." />} />
+            <Route path="final" element={<EditorList endpoint="/editorial/editor/for-final/" showPendingTab={false} voteWord="editors" emptyTitle="Nothing waiting for final approval" emptyText="Words appear here after two editors have approved them." />} />
+            <Route path="applications" element={<EditorApplications />} />
+            <Route path="archive" element={<EditorArchive />} />
+            <Route path="words/:id" element={<EditorWord />} />
+          </Route>
+        </Route>
+
         <Route element={<ProtectedRoute require="admin" />}>
           <Route path="admin" element={<AdminLayout />}>
             <Route index element={<AdminOverview />} />
@@ -56,6 +78,7 @@ export default function App() {
             <Route path="entries/:id" element={<AdminEntryEdit />} />
             <Route path="languages" element={<AdminLanguages />} />
             <Route path="archive" element={<AdminArchive />} />
+            <Route path="roles" element={<AdminRoles />} />
             <Route path="export" element={<AdminExport />} />
           </Route>
         </Route>

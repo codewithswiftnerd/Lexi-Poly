@@ -1,3 +1,5 @@
+import re
+
 from django.contrib.postgres.search import TrigramSimilarity, TrigramWordSimilarity
 from django.db.models import Case, Count, IntegerField, Prefetch, Q, Value, When
 from django.db.models.functions import Greatest, Lower, Substr, Upper
@@ -19,7 +21,8 @@ SIMILARITY_THRESHOLD = 0.2
 
 def published_entries(dialect_slug=None):
     qs = LexicalEntry.objects.filter(
-        status=EntryStatus.PUBLISHED, dialect__is_active=True, dialect__cluster__is_active=True
+        status=EntryStatus.PUBLISHED, dialect__is_active=True, dialect__is_public=True,
+        dialect__cluster__is_active=True
     ).select_related("dialect")
     if dialect_slug:
         qs = qs.filter(dialect__slug=dialect_slug)
@@ -35,7 +38,7 @@ def clean_query(request, required=True):
 
 def dialect_param(request):
     slug = request.query_params.get("dialect", "").strip().lower()
-    if slug and not Dialect.objects.filter(slug=slug, is_active=True).exists():
+    if slug and not Dialect.objects.filter(slug=slug, is_active=True, is_public=True).exists():
         raise ValidationError({"dialect": ["Unknown dialect."]})
     return slug or None
 
@@ -149,25 +152,39 @@ class SuggestView(APIView):
 
 
 class SearchView(APIView):
-    """Case-insensitive headword search with similar-word fallback."""
+    """Search by headword, and by meaning (English or Malay), with a similar-word fallback.
+
+    Headword matches come first. A word is also found when the search text appears as a whole
+    word in its English or Malay meaning, so someone who does not know the Bidayuh word can
+    type "house" or "rumah". Whole words only, so "house" does not bring up "warehouse".
+    """
 
     def get(self, request):
         q = clean_query(request)
         dialect = dialect_param(request)
+        whole_word = r"\y" + re.escape(q) + r"\y"  # \y = word boundary in PostgreSQL regular expressions
         qs = (
             published_entries(dialect)
-            .filter(headword__icontains=q)
+            .filter(
+                Q(headword__icontains=q)
+                | Q(definition_en__iregex=whole_word)
+                | Q(definition_ms__iregex=whole_word)
+            )
             .annotate(
                 rank=Case(
                     When(headword__iexact=q, then=Value(0)),
                     When(headword__istartswith=q, then=Value(1)),
-                    default=Value(2),
+                    When(headword__icontains=q, then=Value(2)),
+                    default=Value(3),
                     output_field=IntegerField(),
                 )
             )
             .order_by("rank", Lower("headword"), "dialect__name")[:100]
         )
         results = PublicEntryListSerializer(qs, many=True).data
+        needle = q.lower()
+        for r in results:
+            r["matched_on"] = "headword" if needle in r["headword"].lower() else "meaning"
         exact = any(r["headword"].lower() == q.lower() for r in results)
         similar = []
         if not exact:

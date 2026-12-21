@@ -54,7 +54,9 @@ class WorkspaceSummaryView(APIView):
         counts = own_entries(request.user).aggregate(
             total=Count("id"),
             draft=Count("id", filter=Q(status=EntryStatus.DRAFT)),
-            submitted=Count("id", filter=Q(status=EntryStatus.SUBMITTED)),
+            submitted=Count(
+                "id", filter=Q(status__in=[EntryStatus.SUBMITTED, EntryStatus.REVIEWED, EntryStatus.APPROVED])
+            ),
             published=Count("id", filter=Q(status=EntryStatus.PUBLISHED)),
             archived=Count("id", filter=Q(status=EntryStatus.ARCHIVED)),
         )

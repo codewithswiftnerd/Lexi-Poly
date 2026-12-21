@@ -6,3 +6,4 @@ dist/
 backend/media/
 backend/staticfiles/
 .venv/
+backend/frontend_dist/

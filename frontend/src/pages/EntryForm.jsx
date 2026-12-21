@@ -256,7 +256,7 @@ export default function EntryFormModal({ id, onClose, onSaved }) {
         <>
           <Checkbox
             label="Declaration"
-            description="I confirm that this word and example are, to the best of my knowledge, accurate for the dialect selected, that I have the right to share any images and recordings I upload, and that Lexi-Poly may publish them in its dictionary with credit to me."
+            description="I confirm that this word and example are, to the best of my knowledge, accurate for the dialect selected, that I have the right to share any images and recordings I upload, and that Pikamus may publish them in its dictionary with credit to me."
             checked={form.declaration_accepted}
             onChange={(e) => setForm((f) => ({ ...f, declaration_accepted: e.target.checked }))}
             error={errors.declaration_accepted}

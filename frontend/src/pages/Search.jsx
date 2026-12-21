@@ -45,6 +45,7 @@ export default function SearchPage() {
                         <span className="font-serif text-xl font-semibold">{r.headword}</span>
                         {r.part_of_speech && <span className="ml-2 text-sm italic text-ink-muted">{posLabel(r.part_of_speech).toLowerCase()}</span>}
                         <p className="mt-0.5 line-clamp-2 text-[15px] text-ink-soft">{r.definition_en || r.definition_ms}</p>
+                        {r.matched_on === 'meaning' && <p className="mt-0.5 text-xs text-ink-faint">Found in the meaning</p>}
                       </div>
                       <span className="shrink-0 text-xs font-medium uppercase tracking-wider text-ink-faint">{r.dialect.name}</span>
                     </Link>
@@ -55,9 +56,9 @@ export default function SearchPage() {
 
             {data.count === 0 && (
               <div className="card">
-                <EmptyState icon={SearchX} title="No exact match found">
-                  We couldn't find “{data.query}”{dialectName ? ` in ${dialectName}` : ''}.
-                  {data.similar.length > 0 ? ' Did you mean one of these?' : ' Check the spelling or try another dialect.'}
+                <EmptyState icon={SearchX} title="Uh oh, we can't find your word in our databases">
+                  Nothing matches “{data.query}”{dialectName ? ` in ${dialectName}` : ''}.
+                  {data.similar.length > 0 ? ' Is it one of these?' : ' Check the spelling or try another dialect.'}
                 </EmptyState>
               </div>
             )}

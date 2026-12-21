@@ -1,4 +1,6 @@
-const BASE = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '')
+// The website and the API share one domain, so requests always use a relative path.
+// (In development, Vite proxies /api to Django; see vite.config.js.)
+const BASE = '/api'
 const TOKEN_KEY = 'lexipoly_token'
 
 let token = null

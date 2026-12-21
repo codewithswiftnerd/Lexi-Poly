@@ -5,6 +5,9 @@ import App from './App.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { ToastProvider } from './context/ToastContext.jsx'
 import './index.css'
+import { initTextSize } from './lib/textSize'
+
+initTextSize()
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

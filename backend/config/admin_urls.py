@@ -6,5 +6,6 @@ urlpatterns = [
     path("", include("apps.languages.admin_urls")),
     path("", include("apps.contributors.admin_urls")),
     path("", include("apps.dictionary.admin_urls")),
+    path("", include("apps.editorial.admin_urls")),
     path("exports/", include("apps.exports.urls")),
 ]

@@ -15,7 +15,7 @@ export default function About() {
       <PageHeader
         kicker="About us"
         title="Documenting languages with the people who speak them"
-        subtitle="Lexi-Poly is a community-driven platform for documenting, preserving and exploring indigenous languages and dialects through a structured digital dictionary. Our first focus is the Bidayuh community of Sarawak, Malaysia."
+        subtitle="Pikamus is a community-driven platform for documenting, preserving and exploring indigenous languages and dialects through a structured digital dictionary. Our first focus is the Bidayuh community of Sarawak, Malaysia."
       />
       <div className="grid gap-4 sm:grid-cols-2">
         {STEPS.map(({ icon: Icon, title, text }) => (

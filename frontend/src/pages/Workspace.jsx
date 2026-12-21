@@ -106,9 +106,10 @@ export default function Workspace() {
   const [deleting, setDeleting] = useState(false)
 
   const list = entries.data || []
-  const counts = useMemo(() => list.reduce((acc, e) => ({ ...acc, [e.status]: (acc[e.status] || 0) + 1 }), {}), [list])
+  const inReview = (s) => ['submitted', 'reviewed', 'approved'].includes(s)
+  const counts = useMemo(() => list.reduce((acc, e) => { const k = inReview(e.status) ? 'submitted' : e.status; return { ...acc, [k]: (acc[k] || 0) + 1 } }, {}), [list])
   const drafts = list.filter((e) => e.status === 'draft')
-  const shown = tab === 'all' ? list : list.filter((e) => e.status === tab)
+  const shown = tab === 'all' ? list : list.filter((e) => (tab === 'submitted' ? inReview(e.status) : e.status === tab))
 
   const doDelete = async () => {
     setDeleting(true)
@@ -166,7 +167,7 @@ export default function Workspace() {
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <Link to={`/workspace/${e.id}`} className="font-serif text-xl font-semibold hover:text-forest-700">{e.headword}</Link>
                   <span className="text-xs text-ink-faint">{e.dialect_name}</span>
-                  <Badge status={e.status} />
+                  <Badge status={e.status}>{e.status_display}</Badge>
                 </div>
                 <p className="mt-1 truncate text-sm text-ink-muted">{e.definition_en || e.definition_ms || 'No definition yet'}</p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-faint">

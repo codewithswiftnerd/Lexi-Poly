@@ -10,7 +10,7 @@ import { Checkbox, SelectInput, TextArea, TextInput } from '../../components/ui/
 import { Badge, EmptyState, ErrorState, PageHeader, Spinner } from '../../components/ui/misc'
 
 const CLUSTER_EMPTY = { name: '', slug: '', region: '', description: '', display_order: 0, is_active: true }
-const DIALECT_EMPTY = { name: '', slug: '', cluster: '', region: '', description: '', alphabet: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', display_order: 0, is_active: true }
+const DIALECT_EMPTY = { name: '', slug: '', cluster: '', region: '', description: '', alphabet: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', display_order: 0, is_active: true, is_public: true }
 
 export default function LanguagesAdmin() {
   const toast = useToast()
@@ -93,7 +93,7 @@ export default function LanguagesAdmin() {
               {c.dialects.map((d) => (
                 <li key={d.id} className="flex items-center justify-between gap-3 px-5 py-3">
                   <div>
-                    <p className="font-medium">{d.name} {!d.is_active && <Badge status="archived" className="ml-1">Inactive</Badge>}</p>
+                    <p className="font-medium">{d.name} {!d.is_active && <Badge status="archived" className="ml-1">Inactive</Badge>}{d.is_public === false && <Badge status="neutral" className="ml-1">Private</Badge>}</p>
                     <p className="text-sm text-ink-muted">/dictionary/{d.slug} · {d.entry_count} published</p>
                   </div>
                   <Button variant="ghost" size="sm" onClick={() => open('dialect', d)}><Pencil className="h-4 w-4" /> Edit</Button>
@@ -137,6 +137,13 @@ export default function LanguagesAdmin() {
               <TextInput label="Display order" type="number" value={f.display_order} onChange={set('display_order')} error={errors.display_order} />
               <Checkbox label="Active (visible to the public)" checked={f.is_active} onChange={set('is_active')} />
             </div>
+            {editor.kind === 'dialect' && (
+              <Checkbox
+                label="Show its words to the public"
+                description="Untick for a private library, for example one person documenting a dialect with no organisation behind it. Only its contributors and administrators can see the words."
+                checked={f.is_public} onChange={set('is_public')}
+              />
+            )}
           </div>
         )}
       </Modal>

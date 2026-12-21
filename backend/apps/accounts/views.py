@@ -92,7 +92,7 @@ class AdminUserListView(generics.ListAPIView):
     serializer_class = AdminUserSerializer
 
     def get_queryset(self):
-        qs = User.objects.select_related("profile").prefetch_related("contributor_applications")
+        qs = User.objects.select_related("profile").prefetch_related("contributor_applications", "editorial_roles__dialect")
         q = self.request.query_params.get("q", "").strip()
         if q:
             qs = qs.filter(Q(email__icontains=q) | Q(first_name__icontains=q) | Q(last_name__icontains=q))

@@ -13,7 +13,7 @@ class DialectSerializer(serializers.ModelSerializer):
         model = Dialect
         fields = [
             "id", "name", "slug", "description", "region", "alphabet", "letters",
-            "is_active", "display_order", "cluster", "cluster_name", "cluster_slug",
+            "is_active", "is_public", "display_order", "cluster", "cluster_name", "cluster_slug",
             "entry_count", "created_at", "updated_at",
         ]
         read_only_fields = ["created_at", "updated_at"]

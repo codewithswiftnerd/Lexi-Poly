@@ -20,7 +20,7 @@ export default function Submissions() {
   const publishAll = async () => {
     setBusy(true)
     try {
-      const ids = bulk.entries.filter((e) => e.status === 'submitted').map((e) => e.id)
+      const ids = bulk.entries.filter((e) => ['submitted', 'reviewed', 'approved'].includes(e.status)).map((e) => e.id)
       const res = await api.post('/admin/entries/bulk/', { ids, action: 'publish' })
       if (res.failed.length) toast(`${res.done.length} published, ${res.failed.length} could not be: ${res.failed.map((f) => `${f.headword} (${f.error})`).join('; ')}`, 'error')
       else toast(`${res.done.length} entries published`)
@@ -38,7 +38,7 @@ export default function Submissions() {
         {error && <ErrorState error={error} onRetry={reload} />}
         {data && !loading && data.results.length === 0 && <div className="card"><EmptyState title="No submissions">Nothing waiting here.</EmptyState></div>}
         {data?.results.map((s) => {
-          const pending = s.entries.filter((e) => e.status === 'submitted').length
+          const pending = s.entries.filter((e) => ['submitted', 'reviewed', 'approved'].includes(e.status)).length
           return (
             <section key={s.id} className="card">
               <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">

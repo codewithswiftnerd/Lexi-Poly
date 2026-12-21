@@ -1,8 +1,8 @@
-# Lexi-Poly
+# Pikamus
 
 **Indigenous language documentation and digital dictionary platform** — Phase 1 MVP.
 
-Lexi-Poly lets communities document their languages through a structured, community-built dictionary. The first deployment targets the **Bidayuh** language cluster of Sarawak, Malaysia, with three dialects: **Bidayuh Jagoi**, **Bidayuh Singai** and **Bidayuh Broih**.
+Pikamus lets communities document their languages through a structured, community-built dictionary. The first deployment targets the **Bidayuh** language cluster of Sarawak, Malaysia, with three dialects: **Bidayuh Jagoi**, **Bidayuh Singai** and **Bidayuh Broih**.
 
 | Layer | Technology |
 |---|---|
@@ -18,6 +18,7 @@ Lexi-Poly lets communities document their languages through a structured, commun
 
 **Public (no account needed)**
 - Homepage with word search, dialect selector and type-ahead suggestions (searches all dialects when none is selected).
+- Search also finds words by their **English or Malay meaning** (whole words only), listed after headword matches and marked "Found in the meaning".
 - Case-insensitive headword search; when nothing matches, **similar words** are suggested using PostgreSQL trigram similarity (`pg_trgm`).
 - Language → dialect → dictionary browsing. Dialects come from the database, never from frontend code.
 - Dictionary page per dialect: A–Z navigation (empty letters are dimmed), word list with filter, detail panel with collapsible sections, audio playback, images, contributor credit and previous/next navigation.
@@ -39,16 +40,34 @@ Lexi-Poly lets communities document their languages through a structured, commun
 - Edit any submitted or published entry, add **IPA** (with an IPA symbol palette) and **part of speech**, manage media.
 - Publish, archive (with reason, e.g. *rejected*) and restore. Archived and rejected entries are never deleted; every archive action keeps a snapshot.
 - Create, edit and deactivate language clusters and dialects.
-- Export a **dictionary PDF** for any dialect (classic two-column print layout with guide words, letter sections, IPA, part of speech, both definitions, examples, translations and optional images) plus **CSV/JSON** data exports.
+- Export a dictionary as **PDF or Word (.docx)** for any dialect (classic two-column print layout with guide words, letter sections, IPA, part of speech, both definitions, examples, translations and optional images) plus **CSV/JSON** data exports. The Word file has a cover page and a back page, so the editorial board can add front pages and acknowledgements.
+
+**Reviewers, editors and the Editor-in-Chief**
+
+Administrators appoint people by email under **Admin → Reviewers and editors**, one dialect at a time (a person can hold several roles). Once a dialect has them, its words go through:
+
+1. **Reviewers** (menu → *Review words*) read each submitted word and approve or reject it. Two approvals send it on. Three rejections archive it. They never see each other's votes, and cannot review their own words.
+2. **Editors** (menu → *Editorial desk → For review*) read the word, may change it, and approve or reject. Only the first editor to touch a word may change it; after that only the Editor-in-Chief can. Every change and every vote is visible to all editors. Two approvals send it on, three rejections archive it.
+3. **Editor-in-Chief** gives final approval (*Final approval*), which publishes the word, or rejects it. The Editor-in-Chief can also restore archived words for another review.
+4. Editors also decide on *Be a Contributor* applications (two approvals, then the Editor-in-Chief), under *Applications*.
+5. Anything nobody decides on within a month (`EDITORIAL_WINDOW_DAYS`) is archived or rejected automatically by `python manage.py process_editorial_deadlines` (see section 5). This only happens in dialects that have reviewers or editors, so a dialect run by administrators alone never expires.
+
+Administrators can still publish or archive any word directly from **Admin → Entries**, so a new dialect works from day one with no reviewers at all.
+
+**Private libraries.** Untick *Show its words to the public* on a dialect (Admin → Languages) for a person documenting a dialect with no organisation behind them. Its words are hidden from the website, search and exports until you decide otherwise; the contributors and administrators still see them.
 
 **Entry status lifecycle**
 
 ```
-draft ──(contributor submits)──▶ submitted ──(admin publishes)──▶ published
-                                    │                                 │
-                                    └────────(admin archives)─────────┴──▶ archived ──(restore)──▶ submitted / published
+draft ──(contributor submits, up to 20 at a time)──▶ submitted ──(2 reviewers)──▶ reviewed ──(2 editors)──▶ approved ──(Editor-in-Chief)──▶ published
+                                                         │                           │                          │                              │
+                                                         └──(3 rejections, or a month with too few approvals)───┴──(Editor-in-Chief rejects)──┴──▶ archived ──(restore)──▶ submitted
 ```
-Only `published` entries appear in the public dictionary, search, suggestions and PDF exports.
+Administrators can move a word to `published` or `archived` from any stage. Only `published` entries appear in the public dictionary, search, suggestions and exports.
+
+**Emails.** People are emailed when it matters: contributors when a word is published or not accepted (reviewers' comments are not included) and when their application is decided; editors when a word reaches them or a new application arrives; the Editor-in-Chief when a word needs final approval; reviewers when new words are submitted. With no `EMAIL_HOST` set, emails are printed to the server log instead of sent.
+
+**Reading comfort.** The menu has a text size control (normal, large, larger) for older readers; the choice is remembered on that device.
 
 ---
 
@@ -64,7 +83,8 @@ lexi-poly/
 │   │   ├── contributors/        ContributorApplication, ContributorHelper
 │   │   ├── dictionary/          LexicalEntry, LexicalImage, LexicalAudio, Submission, ArchiveEntry,
 │   │   │                        public / workspace / admin APIs, upload validation, workflow services
-│   │   └── exports/             PDF templates (pluggable) and data export
+│   │   ├── editorial/           Reviewer / editor / Editor-in-Chief roles, votes, edit history, deadlines
+│   │   └── exports/             PDF templates (pluggable), Word export and data export
 │   ├── assets/fonts/            DejaVu fonts used for IPA in PDFs
 │   └── requirements.txt
 ├── frontend/                    React + Vite app
@@ -133,7 +153,7 @@ In development Vite proxies `/api` and `/media` to Django, so no CORS configurat
 5. As admin, open **Submissions**, open the entry, add IPA and part of speech, then **Save & publish**.
 6. Search for the word on the homepage, and export the dialect under **Admin → Export**.
 
-> The database starts with no dictionary words. Lexi-Poly does not ship invented Bidayuh vocabulary; all entries should come from community contributors.
+> The database starts with no dictionary words. Pikamus does not ship invented Bidayuh vocabulary; all entries should come from community contributors.
 
 ### 3.5 Tests
 ```bash
@@ -159,37 +179,40 @@ The tests need PostgreSQL (they use `pg_trgm`). They cover registration, applica
 | `MAX_IMAGE_UPLOAD_MB` | Max image size. | `5` |
 | `MAX_AUDIO_UPLOAD_MB` | Max audio size. | `10` |
 | `MAX_IMAGES_PER_ENTRY` / `MAX_AUDIO_PER_ENTRY` | Per-entry limits. | `6` / `3` |
+| `EDITORIAL_APPROVALS_REQUIRED` | Approvals that move a word or application on. | `2` |
+| `EDITORIAL_REJECTIONS_TO_ARCHIVE` | Rejections that archive a word or reject an application. | `3` |
+| `EDITORIAL_WINDOW_DAYS` | Days reviewers/editors have before a word is archived automatically. | `30` |
+| `MAX_ENTRIES_PER_SUBMISSION` | Words a contributor can submit in one batch. | `20` |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` | SMTP server for emails. Leave `EMAIL_HOST` empty to print emails to the log. | `smtp.example.com` |
+| `DEFAULT_FROM_EMAIL` | Sender shown on emails. | `Pikamus <no-reply@pikamus.org>` |
+| `SITE_URL` | The website's address, used for links in emails. | `https://pikamus.org` |
+| `NUM_PROXIES` | Reverse proxies in front of Django (1 on Railway/Render). Needed so rate limits cannot be dodged with a fake `X-Forwarded-For`. | `1` |
 | `SECURE_SSL_REDIRECT` | Redirect HTTP→HTTPS (only if not done by your proxy). | `False` |
 
-### Frontend (`frontend/.env`)
-| Variable | Description |
-|---|---|
-| `VITE_API_URL` | API base URL. `/api` in development; full URL in production, e.g. `https://api.lexipoly.org/api`. |
+### Frontend
+There are no frontend environment variables. The website always calls the API at the relative path `/api`, so it works on whatever domain serves it. (In development Vite proxies `/api` to Django.)
 
 ---
 
-## 5. Deployment
+## 5. Deployment (one service, one domain)
 
-The frontend and backend deploy separately.
+Django serves the API (`/api/`), the Django admin (`/django-admin/`) and the built React app. Nothing is cross-origin, so no CORS setup is needed. The root `Dockerfile` builds the React app, copies it into the Django image and starts gunicorn after running migrations. `railway.toml` points Railway at it and sets the health check (`/api/health/`).
 
-### Backend (Render, Railway, Fly.io, a VPS, …)
-1. Provision PostgreSQL and set `DATABASE_URL`.
-2. Set the environment variables above with `DJANGO_DEBUG=False` and a real `DJANGO_SECRET_KEY`.
-3. Set `CLOUDINARY_URL` — most hosts have ephemeral disks, so uploaded media must not live on local disk.
-4. Build command: `./build.sh` (installs, collects static, migrates).
-5. Start command: `gunicorn config.wsgi --bind 0.0.0.0:$PORT --workers 3` (also in `Procfile`).
-6. Create an admin once: `python manage.py createsuperuser`.
+### Railway
+1. Create one service from this repository (root directory `/`, so Railway finds the `Dockerfile`). Do not set a custom build or start command.
+2. Add or keep a PostgreSQL service and add this variable to the web service, using the reference syntax: `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`.
+3. Set the variables: `DJANGO_SECRET_KEY` (long random string), `DJANGO_DEBUG=False`, `NUM_PROXIES=1`, and `CLOUDINARY_URL` for uploads. Optional: the `EMAIL_*` variables and `DEFAULT_FROM_EMAIL`. `RAILWAY_PUBLIC_DOMAIN` is set by Railway itself and is used for allowed hosts, CSRF origins and email links.
+4. Under Settings, Networking, generate a public domain.
+5. Create an admin once: `railway run python manage.py createsuperuser` (or run it in the service shell).
+6. Run `python manage.py process_editorial_deadlines` once a day from a scheduler.
 
-### Frontend (Netlify, Vercel, Cloudflare Pages, any static host)
-1. Build command `npm run build`, output directory `dist`.
-2. Set `VITE_API_URL` to the backend's `/api` URL **before building**.
-3. Configure a SPA fallback so deep links like `/dictionary/jagoi/word` load `index.html`:
-   - Netlify: `public/_redirects` containing `/*  /index.html  200`
-   - Vercel: a rewrite of `/(.*)` to `/index.html`
-4. Add the frontend origin to the backend's `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS`.
+To check a deployment from your own machine: `python scripts/smoke_test.py https://your-app.up.railway.app` registers a test account through the real endpoint, logs in, calls `/auth/me/`, logs out and checks that the website's pages load.
 
-### Single server with Nginx (alternative)
-Serve `frontend/dist` as static files with `try_files $uri /index.html;`, proxy `/api/` and `/django-admin/` to Gunicorn, and keep `VITE_API_URL=/api`.
+### Other hosts
+Build the image from the `Dockerfile` and pass the same variables. Set `DJANGO_ALLOWED_HOSTS` to your domain and `CSRF_TRUSTED_ORIGINS` to `https://your-domain`.
+
+### Local development
+Run Django on port 8000 and `npm run dev` in `frontend/`. Vite proxies `/api` and `/media` to Django.
 
 ---
 
@@ -204,7 +227,9 @@ All endpoints are under `/api/`. Authenticated requests send `Authorization: Tok
 | Dictionary (public, published only) | `GET dictionary/entries/?dialect=&letter=&q=`, `GET dictionary/entries/<dialect>/<slug>/`, `GET dictionary/letters/?dialect=`, `GET dictionary/suggest/?q=&dialect=`, `GET dictionary/search/?q=&dialect=` |
 | Contributors | `GET/POST contributors/applications/`, `GET contributors/my-dialects/` |
 | Workspace (approved contributors) | `GET/POST workspace/entries/`, `GET/PATCH/DELETE workspace/entries/<id>/`, `POST workspace/entries/<id>/images/`, `POST workspace/entries/<id>/audio/`, `PATCH/DELETE workspace/images/<id>/`, `PATCH/DELETE workspace/audio/<id>/`, `POST workspace/submit/`, `GET workspace/submissions/`, `GET workspace/summary/` |
-| Admin (staff only) | `stats/`, `users/`, `applications/`, `applications/<id>/decision/`, `submissions/`, `entries/`, `entries/<id>/`, `entries/<id>/{publish,archive,restore}/`, `entries/bulk/`, `clusters/`, `dialects/`, `archive/`, `exports/templates/`, `exports/pdf/`, `exports/data/` |
+| Reviewers (`editorial/review/`) | `GET queue/`, `GET entries/<id>/`, `POST entries/<id>/decision/` |
+| Editors and Editor-in-Chief (`editorial/editor/`) | `GET summary/`, `GET for-review/`, `GET for-final/`, `GET/PATCH entries/<id>/`, `POST entries/<id>/{decision,final,restore}/`, `GET archive/`, `GET applications/`, `POST applications/<id>/{decision,final}/` |
+| Admin (staff only) | `stats/`, `users/`, `applications/`, `applications/<id>/decision/`, `submissions/`, `entries/`, `entries/<id>/`, `entries/<id>/{publish,archive,restore}/`, `entries/bulk/`, `clusters/`, `dialects/`, `archive/`, `roles/`, `roles/<id>/`, `exports/templates/`, `exports/pdf/`, `exports/docx/`, `exports/data/` |
 
 Errors are always JSON: `{"detail": "...", "errors": {"field": ["..."]}}`.
 
@@ -224,8 +249,8 @@ Errors are always JSON: `{"detail": "...", "errors": {"field": ["..."]}}`.
 
 The Phase 1 code was structured so these can be added without reshaping it:
 
-- **Reviewer, editor, editor-in-chief roles** — add choices to `UserProfile.Role` and new permission classes next to `IsPlatformAdmin`.
-- **Multiple reviewer approvals / editorial board** — add a `Review` model pointing at `LexicalEntry` (and optionally `Submission`). Status transitions live in `apps/dictionary/services.py`, so new steps (e.g. `in_review`, `approved_by_editor`) go there.
+- **Reviewer, editor, editor-in-chief roles** — built (`apps/editorial`). Roles are `EditorialRole` rows (user + role + dialect), checked in `apps/editorial/access.py`. The pipeline rules live in `apps/editorial/services.py`.
+- **Notifications** — built (`apps/accounts/notifications.py`). Contributors are not emailed when a word merely moves from reviewers to editors; add that in `apps/editorial/services.py` if you want it.
 - **Additional languages** — add clusters and dialects in **Admin → Languages**. No frontend changes needed; each dialect can define its own alphabet for the A–Z bar.
 - **More PDF templates** — create a module in `apps/exports/pdf_templates/`, subclass `DictionaryTemplate`, decorate it with `@register` and import it in that package's `__init__.py`. It appears in the export screen automatically.
 - **Archive research / corpus analysis** — `ArchiveEntry.snapshot` keeps the text as it was at archive time, and the CSV/JSON export gives a starting point for corpus tools.

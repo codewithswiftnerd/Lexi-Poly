@@ -155,7 +155,7 @@ class ClassicTemplate(DictionaryTemplate):
             parts.append(Paragraph(esc(dialect.region), st["meta"]))
         parts += [
             Paragraph(f"{count} published entr{'y' if count == 1 else 'ies'} · Generated {today}", st["meta"]),
-            Paragraph("Lexi-Poly · Indigenous Language Documentation Platform", st["meta"]),
+            Paragraph("Pikamus · Indigenous Language Documentation Platform", st["meta"]),
             Spacer(1, 10 * mm),
             Paragraph(
                 "Abbreviations: BM — Bahasa Melayu (Malay); EN — English; "
@@ -219,7 +219,7 @@ class ClassicTemplate(DictionaryTemplate):
         buffer = io.BytesIO()
         doc = _Doc(
             buffer, dialect,
-            title=f"{dialect.name} Dictionary", author="Lexi-Poly", subject="Community dictionary",
+            title=f"{dialect.name} Dictionary", author="Pikamus", subject="Community dictionary",
         )
         col_w = doc.pageTemplates[1].frames[0].width
 

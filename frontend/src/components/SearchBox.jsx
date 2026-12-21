@@ -77,7 +77,7 @@ export default function SearchBox({ dialects, initialQuery = '', initialDialect 
             onChange={(e) => { setQuery(e.target.value); setOpen(true); setActive(-1) }}
             onFocus={() => setOpen(true)}
             onKeyDown={onKeyDown}
-            placeholder="Keyword search…"
+            placeholder="Search a word or its meaning…"
             autoFocus={autoFocus}
             autoComplete="off"
             spellCheck={false}

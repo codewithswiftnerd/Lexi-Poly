@@ -1,15 +1,14 @@
 from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
-from django.utils import timezone
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts.models import UserProfile
 from apps.accounts.permissions import IsPlatformAdmin
 
 from .models import ContributorApplication
+from .services import decide_application
 from .serializers import AdminApplicationSerializer, ApplicationSerializer
 
 
@@ -83,18 +82,5 @@ class AdminApplicationDecisionView(APIView):
         if application.status != ContributorApplication.Status.PENDING:
             return Response({"detail": "This application has already been decided."}, status=status.HTTP_409_CONFLICT)
 
-        application.status = (
-            ContributorApplication.Status.APPROVED if decision == "approve" else ContributorApplication.Status.REJECTED
-        )
-        application.admin_notes = str(request.data.get("notes", ""))[:4000]
-        application.reviewed_by = request.user
-        application.reviewed_at = timezone.now()
-        application.save()
-
-        if decision == "approve":
-            profile = application.user.profile
-            if profile.role == UserProfile.Role.MEMBER:
-                profile.role = UserProfile.Role.CONTRIBUTOR
-                profile.save(update_fields=["role", "updated_at"])
-
+        decide_application(application, request.user, decision, request.data.get("notes", ""))
         return Response(AdminApplicationSerializer(application).data)

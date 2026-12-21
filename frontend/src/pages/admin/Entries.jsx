@@ -29,7 +29,7 @@ export default function Entries() {
   }
 
   const { data, loading, error, reload } = useFetch(
-    () => api.get('/admin/entries/', { status, dialect, q: dq, page, needs_editorial: needsEditorial ? 'true' : '', ordering: status === 'submitted' ? 'recent' : '' }),
+    () => api.get('/admin/entries/', { status, dialect, q: dq, page, needs_editorial: needsEditorial ? 'true' : '', ordering: ['submitted', 'reviewed', 'approved'].includes(status) ? 'recent' : '' }),
     [status, dialect, dq, page, needsEditorial],
   )
 
@@ -40,7 +40,7 @@ export default function Entries() {
         subtitle="Submitted, published and archived entries. Contributor drafts stay private until submitted."
         actions={<Button onClick={() => navigate('/admin/entries/new')}><Plus className="h-4 w-4" /> Add entry</Button>}
       />
-      <Tabs value={status} onChange={(v) => update({ status: v })} tabs={[['', 'All'], ['submitted', 'Awaiting review'], ['published', 'Published'], ['archived', 'Archived']]} />
+      <Tabs value={status} onChange={(v) => update({ status: v })} tabs={[['', 'All'], ['submitted', 'With reviewers'], ['reviewed', 'With editors'], ['approved', 'Final approval'], ['published', 'Published'], ['archived', 'Archived']]} />
       <div className="mt-4 flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
@@ -78,7 +78,7 @@ export default function Entries() {
                     </td>
                     <td className="px-5 py-3 text-ink-soft">{e.contributor_name || '—'}</td>
                     <td className="whitespace-nowrap px-5 py-3 text-ink-muted">{formatDate(e.updated_at)}</td>
-                    <td className="px-5 py-3"><Badge status={e.status} /></td>
+                    <td className="px-5 py-3"><Badge status={e.status}>{e.status_display}</Badge></td>
                   </tr>
                 ))}
               </tbody>

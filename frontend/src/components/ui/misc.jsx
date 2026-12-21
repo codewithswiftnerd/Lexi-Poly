@@ -5,6 +5,7 @@ import { STATUS_LABELS } from '../../lib/format'
 const BADGE = {
   draft: 'bg-paper-deep text-ink-soft border-line-strong',
   submitted: 'bg-clay-50 text-clay-600 border-clay-100',
+  reviewed: 'bg-clay-50 text-clay-600 border-clay-100',
   published: 'bg-forest-50 text-forest-700 border-forest-100',
   archived: 'bg-zinc-100 text-zinc-600 border-zinc-200',
   pending: 'bg-clay-50 text-clay-600 border-clay-100',
