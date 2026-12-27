@@ -33,6 +33,8 @@ export default function Layout() {
           <div className="container-page flex flex-col gap-2 text-sm text-ink-muted sm:flex-row sm:justify-between">
             <p>© {new Date().getFullYear()} Pikamus · Community language documentation</p>
             <div className="flex gap-4">
+              <Link to="/compare" className="hover:text-ink">Compare</Link>
+              <Link to="/practise" className="hover:text-ink">Practise</Link>
               <Link to="/about" className="hover:text-ink">About</Link>
               <Link to="/contribute" className="hover:text-ink">Contribute</Link>
               <Link to="/languages" className="hover:text-ink">Languages</Link>

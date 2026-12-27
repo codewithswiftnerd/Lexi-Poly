@@ -82,8 +82,8 @@ export function Collapsible({ title, defaultOpen = true, children, count }) {
         className="flex w-full items-center justify-between py-3.5 text-left"
         aria-expanded={open}
       >
-        <span className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted">
-          {title}{count !== undefined && <span className="ml-1.5 text-ink-faint">({count})</span>}
+        <span className="font-serif text-[17px] font-semibold text-ink">
+          {title}{count !== undefined && <span className="ml-1.5 font-sans text-sm font-normal text-ink-muted">{count}</span>}
         </span>
         <ChevronDown className={`h-4 w-4 text-ink-faint transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </button>
@@ -94,11 +94,10 @@ export function Collapsible({ title, defaultOpen = true, children, count }) {
   )
 }
 
-export function PageHeader({ title, subtitle, actions, kicker }) {
+export function PageHeader({ title, subtitle, actions }) {
   return (
     <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        {kicker && <p className="mb-1 text-xs font-semibold uppercase tracking-[0.1em] text-forest-600">{kicker}</p>}
         <h1 className="text-3xl font-semibold tracking-tight sm:text-[2.1rem]">{title}</h1>
         {subtitle && <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-muted">{subtitle}</p>}
       </div>

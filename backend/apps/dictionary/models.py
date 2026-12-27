@@ -230,3 +230,39 @@ class ArchiveEntry(TimeStampedModel):
 
     def __str__(self):
         return f"Archive of {self.entry} ({self.reason})"
+
+
+class WordRequest(TimeStampedModel):
+    """A word somebody searched for and did not find.
+
+    Asking for the same word again raises its count instead of adding a row, so the list shows
+    contributors which words people want most.
+    """
+
+    class Status(models.TextChoices):
+        OPEN = "open", "Open"
+        ADDED = "added", "Added"
+        DISMISSED = "dismissed", "Dismissed"
+
+    text = models.CharField(max_length=80)
+    text_key = models.CharField(max_length=80, editable=False)  # lower case, single spaces
+    dialect = models.ForeignKey(Dialect, null=True, blank=True, on_delete=models.CASCADE, related_name="word_requests")
+    count = models.PositiveIntegerField(default=1)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.OPEN, db_index=True)
+    last_requested_at = models.DateTimeField(db_index=True)
+    handled_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        ordering = ["-count", "-last_requested_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["text_key", "dialect"], name="uniq_word_request_per_dialect"),
+            models.UniqueConstraint(fields=["text_key"], condition=models.Q(dialect__isnull=True), name="uniq_word_request_any_dialect"),
+        ]
+
+    def save(self, *args, **kwargs):
+        self.text = " ".join(self.text.split())
+        self.text_key = self.text.lower()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.text} ({self.count})"

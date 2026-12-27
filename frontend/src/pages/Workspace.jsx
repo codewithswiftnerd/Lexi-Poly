@@ -99,6 +99,7 @@ export default function Workspace() {
   const location = useLocation()
   const formOpen = location.pathname === '/workspace/new' || Boolean(entryId)
   const entries = useFetch(() => api.get('/workspace/entries/'), [])
+  const wanted = useFetch(() => api.get('/workspace/wanted/'), [])
   const submissions = useFetch(() => api.get('/workspace/submissions/'), [])
   const [tab, setTab] = useState('all')
   const [submitOpen, setSubmitOpen] = useState(false)
@@ -125,7 +126,6 @@ export default function Workspace() {
   return (
     <div className="container-page py-10 sm:py-14">
       <PageHeader
-        kicker="Contributor"
         title="My workspace"
         subtitle="Add words as drafts, return to them any time, and submit them for review when they are ready."
       />
@@ -141,6 +141,23 @@ export default function Workspace() {
         </span>
         <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-forest-600 text-white transition-transform group-hover:scale-105"><Plus className="h-6 w-6" /></span>
       </button>
+
+      {wanted.data?.length > 0 && (
+        <section className="mt-10">
+          <h2 className="text-xl font-semibold">Words people are looking for</h2>
+          <p className="mb-3 mt-1 text-[15px] text-ink-muted">Visitors searched for these and found nothing. If you know one, press it to start writing.</p>
+          <ul className="flex flex-wrap gap-2">
+            {wanted.data.map((w) => (
+              <li key={w.id}>
+                <Link to={`/workspace/new?meaning=${encodeURIComponent(w.text)}${w.dialect ? `&dialect=${w.dialect}` : ''}`} className="block rounded-xl border border-line-strong bg-white px-4 py-2.5 hover:border-forest-600 hover:bg-forest-50">
+                  <span className="font-serif text-[17px] font-semibold">{w.text}</span>
+                  <span className="block text-sm text-ink-muted">{w.dialect_name || 'Any dialect'}{w.count > 1 ? `, asked ${w.count} times` : ''}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <h2 className="mb-3 mt-10 text-xl font-semibold">Words added</h2>
       <Tabs

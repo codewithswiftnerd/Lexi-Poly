@@ -3,6 +3,7 @@ import { SearchX } from 'lucide-react'
 import { api } from '../api/client'
 import { useFetch } from '../hooks/useFetch'
 import { useDialects } from '../hooks/useDialects'
+import AskForWord from '../components/AskForWord'
 import SearchBox from '../components/SearchBox'
 import { EmptyState, ErrorState, Spinner } from '../components/ui/misc'
 import { posLabel } from '../lib/format'
@@ -47,7 +48,7 @@ export default function SearchPage() {
                         <p className="mt-0.5 line-clamp-2 text-[15px] text-ink-soft">{r.definition_en || r.definition_ms}</p>
                         {r.matched_on === 'meaning' && <p className="mt-0.5 text-xs text-ink-faint">Found in the meaning</p>}
                       </div>
-                      <span className="shrink-0 text-xs font-medium uppercase tracking-wider text-ink-faint">{r.dialect.name}</span>
+                      <span className="shrink-0 text-sm text-ink-muted">{r.dialect.name}</span>
                     </Link>
                   </li>
                 ))}
@@ -56,16 +57,15 @@ export default function SearchPage() {
 
             {data.count === 0 && (
               <div className="card">
-                <EmptyState icon={SearchX} title="Uh oh, we can't find your word in our databases">
-                  Nothing matches “{data.query}”{dialectName ? ` in ${dialectName}` : ''}.
-                  {data.similar.length > 0 ? ' Is it one of these?' : ' Check the spelling or try another dialect.'}
+                <EmptyState icon={SearchX} title={`“${data.query}” is not in the dictionary yet`} action={<AskForWord key={`${data.query}|${dialect}`} text={data.query} dialect={dialect} dialectName={dialectName} />}>
+                  {data.similar.length > 0 ? 'It may be one of the words below, spelled another way.' : `Check the spelling${dialectName ? ', or search all dialects' : ''}.`}
                 </EmptyState>
               </div>
             )}
 
             {data.similar.length > 0 && (
               <div className="mt-8">
-                <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.08em] text-ink-muted">{data.count > 0 ? 'Similar words' : 'Did you mean'}</h2>
+                <h2 className="mb-3 text-lg font-semibold">{data.count > 0 ? 'Similar words' : 'Did you mean'}</h2>
                 <div className="flex flex-wrap gap-2">
                   {data.similar.map((s) => (
                     <Link key={`${s.dialect}-${s.slug}`} to={`/dictionary/${s.dialect}/${encodeURIComponent(s.slug)}`} className="rounded-full border border-line-strong bg-white px-4 py-2 transition-colors hover:border-forest-500">

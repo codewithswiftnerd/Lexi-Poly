@@ -11,5 +11,6 @@ urlpatterns = [
     path("audio/<int:pk>/", views.AudioDetailView.as_view()),
     path("submit/", views.SubmitEntriesView.as_view()),
     path("submissions/", views.MySubmissionsView.as_view()),
+    path("wanted/", views.WantedWordsView.as_view()),
     path("summary/", views.WorkspaceSummaryView.as_view()),
 ]

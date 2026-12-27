@@ -68,7 +68,6 @@ export default function Profile() {
   return (
     <div className="container-page max-w-4xl py-10 sm:py-14">
       <PageHeader
-        kicker="Account"
         title={user.full_name || user.email}
         subtitle={`${user.email} · Joined ${formatDate(user.date_joined)}`}
         actions={<Button variant="secondary" onClick={doLogout}><LogOut className="h-4 w-4" /> Log out</Button>}
@@ -76,11 +75,11 @@ export default function Profile() {
 
       <div className="mb-8 grid gap-3 sm:grid-cols-3">
         <div className="card p-4">
-          <p className="text-xs uppercase tracking-wider text-ink-faint">Role</p>
+          <p className="text-sm text-ink-muted">Role</p>
           <p className="mt-1 font-medium capitalize">{role === 'admin' ? 'Administrator' : role}</p>
         </div>
         <div className="card p-4">
-          <p className="text-xs uppercase tracking-wider text-ink-faint">Contributor application</p>
+          <p className="text-sm text-ink-muted">Contributor application</p>
           <p className="mt-1">{user.contributor_application_status ? <Badge status={user.contributor_application_status} /> : <Link to="/contribute" className="font-medium text-forest-700 hover:underline">Apply now</Link>}</p>
         </div>
         <div className="card flex flex-col justify-center gap-2 p-4">

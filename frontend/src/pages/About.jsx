@@ -5,7 +5,7 @@ import { PageHeader } from '../components/ui/misc'
 const STEPS = [
   { icon: Users, title: 'Community contributors', text: 'Speakers apply to contribute to their own dialect. Younger relatives can assist elders with typing and recording.' },
   { icon: Mic, title: 'Words, sentences and sound', text: 'Each entry records the word, its meaning in Malay and English, an example sentence, images and the speaker\'s own pronunciation.' },
-  { icon: ShieldCheck, title: 'Checked before publication', text: 'Submissions are reviewed by administrators, who add IPA and part of speech before an entry is published.' },
+  { icon: ShieldCheck, title: 'Checked before publication', text: 'Reviewers and editors from the community read each word, and IPA and part of speech are added before it is published.' },
   { icon: BookOpen, title: 'A dictionary for everyone', text: 'Published entries are free to browse online and can be compiled into printable dictionaries for each dialect.' },
 ]
 
@@ -13,7 +13,6 @@ export default function About() {
   return (
     <div className="container-page py-10 sm:py-14">
       <PageHeader
-        kicker="About us"
         title="Documenting languages with the people who speak them"
         subtitle="Pikamus is a community-driven platform for documenting, preserving and exploring indigenous languages and dialects through a structured digital dictionary. Our first focus is the Bidayuh community of Sarawak, Malaysia."
       />

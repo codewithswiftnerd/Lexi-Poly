@@ -1,5 +1,6 @@
 """Django settings for Pikamus."""
 import os
+import sys
 from pathlib import Path
 
 import dj_database_url
@@ -164,6 +165,7 @@ REST_FRAMEWORK = {
         "anon": "120/minute",
         "user": "600/minute",
         "auth": "10/minute",
+        "word_request": "10/minute",
     },
     # Number of reverse proxies in front of Django (Railway = 1). Without this, rate limits
     # can be dodged by sending a fake X-Forwarded-For header.
@@ -172,6 +174,11 @@ REST_FRAMEWORK = {
     # ?format= is used by the data export endpoint, not for renderer selection.
     "URL_FORMAT_OVERRIDE": None,
 }
+
+if "test" in sys.argv:
+    # Each test is its own visitor: without this, rate limits counted in one test fail the next.
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}}
+    STORAGES["staticfiles"] = {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}
 
 # One domain serves both the website and the API, so no CORS is needed. The API uses token
 # headers, not cookies, so CSRF only applies to the Django admin at /django-admin/.

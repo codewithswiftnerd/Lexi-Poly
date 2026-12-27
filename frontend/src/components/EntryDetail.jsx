@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Link2, UserRound } from 'lucide-react'
 import AudioPlayer from './AudioPlayer'
+import SaveButton from './SaveButton'
 import Modal from './ui/Modal'
 import { Collapsible } from './ui/misc'
 import { useToast } from '../context/ToastContext'
+import { firstMeaning } from '../lib/format'
 
 function Def({ lang, children }) {
   return (
@@ -29,7 +31,7 @@ export default function EntryDetail({ entry, dialectSlug, letter }) {
   return (
     <article className="animate-rise-in" aria-labelledby="entry-headword">
       <header className="border-b border-line pb-6">
-        <p className="mb-2 text-xs font-medium uppercase tracking-[0.1em] text-ink-faint">{entry.dialect.name}</p>
+        <p className="mb-1 text-sm text-ink-muted">{entry.dialect.name}</p>
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
           <h2 id="entry-headword" className="font-serif text-4xl font-semibold tracking-tight sm:text-5xl">{entry.headword}</h2>
           {entry.ipa && <span className="ipa text-lg text-ink-muted">/{entry.ipa.replace(/^[/[]|[/\]]$/g, '')}/</span>}
@@ -41,9 +43,10 @@ export default function EntryDetail({ entry, dialectSlug, letter }) {
           {entry.audio.map((a, i) => (
             <AudioPlayer key={a.id} src={a.url} label={entry.audio.length > 1 ? `Listen ${i + 1}` : 'Listen'} />
           ))}
-          <button onClick={copyLink} className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm text-ink-muted hover:bg-paper-deep hover:text-ink">
+          <span className="ml-auto flex"><SaveButton id={entry.id} word={entry.headword} />
+          <button onClick={copyLink} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm text-ink-muted hover:bg-paper-deep hover:text-ink">
             <Link2 className="h-4 w-4" /> Copy link
-          </button>
+          </button></span>
         </div>
       </header>
 
@@ -64,6 +67,23 @@ export default function EntryDetail({ entry, dialectSlug, letter }) {
                 {entry.example_en && <p><span className="mr-2 text-[11px] font-semibold uppercase tracking-wider text-forest-600">EN</span>{entry.example_en}</p>}
               </div>
             </blockquote>
+          </Collapsible>
+        )}
+
+        {entry.other_dialects?.length > 0 && (
+          <Collapsible title="In other dialects">
+            <ul className="space-y-1">
+              {entry.other_dialects.map((w) => (
+                <li key={w.id} className="flex items-center gap-3">
+                  <Link to={`/dictionary/${w.dialect}/${encodeURIComponent(w.slug)}`} className="grid min-w-0 flex-1 grid-cols-[8.5rem_1fr] items-baseline gap-3 py-1.5 hover:underline sm:grid-cols-[10rem_1fr]">
+                    <span className="text-[15px] text-ink-muted">{w.dialect_name}</span>
+                    <span className="break-words font-serif text-lg font-semibold">{w.headword}</span>
+                  </Link>
+                  {w.audio_url && <AudioPlayer src={w.audio_url} compact label={`Listen to ${w.headword}`} />}
+                </li>
+              ))}
+            </ul>
+            {entry.definition_en && <Link to={`/compare?q=${encodeURIComponent(firstMeaning(entry.definition_en))}`} className="mt-2 inline-block text-[15px] text-forest-700 underline underline-offset-4">Compare every dialect</Link>}
           </Collapsible>
         )}
 

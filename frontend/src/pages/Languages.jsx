@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Languages } from 'lucide-react'
+import { Languages } from 'lucide-react'
 import { api } from '../api/client'
 import { useFetch } from '../hooks/useFetch'
 import { EmptyState, ErrorState, PageHeader, Spinner } from '../components/ui/misc'
@@ -10,7 +10,6 @@ export default function LanguagesPage() {
   return (
     <div className="container-page py-10 sm:py-14">
       <PageHeader
-        kicker="Languages"
         title="Choose a language and dialect"
         subtitle="Each language cluster contains its own dialects. Every dialect has a separate dictionary."
       />
@@ -32,7 +31,6 @@ export default function LanguagesPage() {
                     <h3 className="font-serif text-lg font-semibold">{d.name}</h3>
                     <p className="mt-0.5 text-sm text-ink-muted">{d.entry_count ?? 0} published {d.entry_count === 1 ? 'word' : 'words'}</p>
                   </div>
-                  <ArrowRight className="h-5 w-5 text-ink-faint transition-transform group-hover:translate-x-0.5 group-hover:text-forest-600" />
                 </Link>
               ))}
               {cluster.dialects.length === 0 && <p className="text-sm text-ink-muted">No dialects available yet.</p>}

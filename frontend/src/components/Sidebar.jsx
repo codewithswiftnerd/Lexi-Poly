@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { ArrowLeft, BookOpen, ChevronRight, ClipboardCheck, Home, Info, Languages, NotebookPen, PenLine, ShieldCheck, X } from 'lucide-react'
+import { ArrowLeft, Bookmark, BookOpen, ChevronRight, ClipboardCheck, Columns3, GraduationCap, Home, Info, Languages, NotebookPen, PenLine, ShieldCheck, X } from 'lucide-react'
 import { api } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import Avatar from './Avatar'
@@ -48,6 +48,9 @@ export default function Sidebar({ open, onClose }) {
   const items = [
     { to: '/', label: 'Home', icon: Home, end: true },
     { lang: true, label: 'Language', icon: Languages },
+    { to: '/compare', label: 'Compare dialects', icon: Columns3 },
+    { to: '/practise', label: 'Practise', icon: GraduationCap },
+    { to: '/saved', label: 'Saved words', icon: Bookmark },
     { to: '/about', label: 'About Us', icon: Info },
     { to: '/contribute', label: 'Be a Contributor', icon: NotebookPen },
   ]
@@ -94,7 +97,7 @@ export default function Sidebar({ open, onClose }) {
             </ul>
             {extra.length > 0 && (
               <>
-                <p className="mb-2 mt-6 px-3 text-xs font-semibold uppercase tracking-[0.08em] text-ink-faint">Your tools</p>
+                <p className="mb-2 mt-6 px-3 text-sm text-ink-muted">Your tools</p>
                 <ul className="space-y-1">
                   {extra.map(({ to, label, icon: Icon }) => (
                     <li key={label}><NavLink to={to} className={link} tabIndex={tab}><Icon className="h-[18px] w-[18px]" /> {label}</NavLink></li>
@@ -118,7 +121,7 @@ export default function Sidebar({ open, onClose }) {
           <aside className={`${panel} animate-fade-in border-l border-line ${depth > 2 ? 'hidden sm:flex' : ''}`} aria-label="Languages">
             <div className="flex h-16 items-center gap-2 border-b border-line px-3">
               <button className="rounded-lg p-2 text-ink-muted hover:bg-paper-deep sm:hidden" onClick={() => setLangOpen(false)} aria-label="Back"><ArrowLeft className="h-5 w-5" /></button>
-              <span className="px-2 text-xs font-semibold uppercase tracking-[0.1em] text-ink-muted">Languages</span>
+              <span className="px-2 text-[15px] font-medium text-ink">Languages</span>
             </div>
             <ul className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
               {!clusters && <li className="px-3 py-2 text-sm text-ink-muted">Loading…</li>}
@@ -141,7 +144,7 @@ export default function Sidebar({ open, onClose }) {
           <aside className={`${panel} animate-fade-in border-l border-line`} aria-label={`${cluster.name} dialects`}>
             <div className="flex h-16 items-center gap-2 border-b border-line px-3">
               <button className="rounded-lg p-2 text-ink-muted hover:bg-paper-deep sm:hidden" onClick={() => setCluster(null)} aria-label="Back"><ArrowLeft className="h-5 w-5" /></button>
-              <span className="px-2 text-xs font-semibold uppercase tracking-[0.1em] text-ink-muted">{cluster.name}</span>
+              <span className="px-2 text-[15px] font-medium text-ink">{cluster.name}</span>
             </div>
             <ul className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
               {cluster.dialects.map((d) => (

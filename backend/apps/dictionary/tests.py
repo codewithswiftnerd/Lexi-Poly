@@ -1,11 +1,14 @@
 """End-to-end API tests for the Phase 1 workflows. Run: python manage.py test"""
 import io
+from datetime import timedelta
 
 from django.test import override_settings
+from django.utils import timezone
 from PIL import Image
 from rest_framework.test import APITestCase
 
 from apps.accounts.models import User
+from apps.dictionary.models import LexicalEntry
 from apps.languages.models import Dialect
 
 
@@ -159,3 +162,89 @@ class WorkflowTests(APITestCase):
         bad = SimpleUploadedFile("evil.png", b"<?php echo 1; ?>" * 20, content_type="image/png")
         r = self.client.post(f"/api/workspace/entries/{entry['id']}/images/", {"image": bad}, format="multipart")
         self.assertEqual(r.status_code, 400)
+
+
+class DiscoveryAndDashboardTests(APITestCase):
+    """Compare, word of the day, practice cards, word requests and the admin overview."""
+
+    def setUp(self):
+        self.admin = User.objects.create_superuser("admin@example.com", "Adm1n-pass-123", first_name="Ad", last_name="Min")
+        self.house = self.word("jagoi", "Alpha", "house; home", "rumah")
+        self.house2 = self.word("singai", "Beta", "A house", "kediaman")
+        self.warehouse = self.word("singai", "Gamma", "warehouse", "gudang")
+        self.boat = self.word("broih", "Delta", "a small house on a boat", "bot")
+        self.hidden = self.word("broih", "Epsilon", "house", "rumah", status="submitted")
+
+    def word(self, dialect, headword, en, ms, status="published"):
+        now = timezone.now() - timedelta(days=2)
+        return LexicalEntry.objects.create(
+            dialect=Dialect.objects.get(slug=dialect), headword=headword, definition_en=en, definition_ms=ms,
+            status=status, submitted_at=now, published_at=now if status == "published" else None,
+        )
+
+    def test_entry_lists_the_same_meaning_in_other_dialects(self):
+        r = self.client.get("/api/dictionary/entries/jagoi/alpha/")
+        self.assertEqual([w["headword"] for w in r.data["other_dialects"]], ["Beta"])
+
+    def test_meaning_with_symbols_does_not_break_the_page(self):
+        self.word("jagoi", "Zeta", "to run + jump [fast] *", "lari")
+        self.assertEqual(self.client.get("/api/dictionary/entries/jagoi/zeta/").status_code, 200)
+
+    def test_compare_puts_closest_meaning_first_and_hides_unpublished(self):
+        r = self.client.get("/api/dictionary/compare/", {"q": "house"})
+        by = {d["slug"]: [w["headword"] for w in d["words"]] for d in r.data["dialects"]}
+        self.assertEqual(by, {"jagoi": ["Alpha"], "singai": ["Beta"], "broih": ["Delta"]})
+        self.assertEqual(self.client.get("/api/dictionary/compare/").status_code, 400)
+
+    def test_private_dialects_stay_out_of_every_new_page(self):
+        Dialect.objects.filter(slug="singai").update(is_public=False)
+        self.assertEqual(self.client.get("/api/dictionary/entries/jagoi/alpha/").data["other_dialects"], [])
+        slugs = [d["slug"] for d in self.client.get("/api/dictionary/compare/", {"q": "house"}).data["dialects"]]
+        self.assertNotIn("singai", slugs)
+        ids = f"{self.house.id},{self.house2.id},{self.hidden.id}"
+        cards = self.client.get("/api/dictionary/cards/", {"ids": ids}).data["results"]
+        self.assertEqual([c["id"] for c in cards], [self.house.id])
+
+    def test_word_of_the_day_is_stable(self):
+        first = self.client.get("/api/dictionary/today/").data["word"]
+        self.assertEqual(first, self.client.get("/api/dictionary/today/").data["word"])
+        LexicalEntry.objects.all().delete()
+        self.assertIsNone(self.client.get("/api/dictionary/today/").data["word"])
+
+    def test_cards_ignore_bad_ids(self):
+        self.assertEqual(self.client.get("/api/dictionary/cards/", {"ids": "x,,-1"}).data["results"], [])
+        self.assertEqual(len(self.client.get("/api/dictionary/cards/", {"dialect": "singai"}).data["results"]), 2)
+
+    def test_word_requests_are_counted_and_handled(self):
+        url = "/api/dictionary/requests/"
+        for text in ("Rainbow", " rainbow "):
+            self.assertEqual(self.client.post(url, {"text": text, "dialect": "jagoi"}, format="json").status_code, 201)
+        r = self.client.post(url, {"text": "rainbow"}, format="json")
+        self.assertEqual(r.data["count"], 1)  # asked for in no particular dialect
+        for bad in ({"text": ""}, {"text": "123"}, {"text": "a" * 81}, {"text": "ok", "dialect": "nope"}):
+            self.assertEqual(self.client.post(url, bad, format="json").status_code, 400)
+
+        self.assertIn(self.client.get("/api/admin/requests/").status_code, (401, 403))
+        self.assertIn(self.client.get("/api/workspace/wanted/").status_code, (401, 403))
+        self.client.force_authenticate(self.admin)
+        rows = self.client.get("/api/admin/requests/", {"status": "open"}).data["results"]
+        self.assertEqual([(x["text"], x["dialect"], x["count"]) for x in rows], [("Rainbow", "jagoi", 2), ("rainbow", None, 1)])
+        self.assertEqual(self.client.patch(f"/api/admin/requests/{rows[0]['id']}/", {"status": "added"}, format="json").status_code, 200)
+        self.assertEqual(self.client.get("/api/admin/stats/").data["open_requests"], 1)
+        self.client.post(url, {"text": "rainbow", "dialect": "jagoi"}, format="json")
+        self.assertEqual(self.client.get("/api/admin/stats/").data["open_requests"], 2)
+
+    def test_admin_overview_filters_and_neighbours(self):
+        self.assertIn(self.client.get("/api/admin/overview/").status_code, (401, 403))
+        self.client.force_authenticate(self.admin)
+        self.house.ipa = "a"
+        self.house.save()
+        data = self.client.get("/api/admin/overview/").data
+        jagoi = next(d for d in data["dialects"] if d["slug"] == "jagoi")
+        self.assertEqual((jagoi["published"], jagoi["with_ipa"], jagoi["with_audio"]), (1, 1, 0))
+        self.assertEqual([w["headword"] for w in data["waiting"]], ["Epsilon"])
+        self.assertEqual(self.client.get("/api/admin/entries/", {"missing": "ipa"}).data["count"], 4)
+        self.assertEqual(self.client.get("/api/admin/entries/", {"missing": "audio"}).data["count"], 5)
+        self.assertEqual(self.client.get("/api/admin/entries/", {"status": "in_review"}).data["count"], 1)
+        n = self.client.get(f"/api/admin/entries/{self.house2.id}/neighbours/").data
+        self.assertEqual((n["position"], n["total"], n["previous"], n["next"]), (2, 5, self.house.id, self.boat.id))

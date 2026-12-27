@@ -53,3 +53,30 @@ export function daysLeft(deadline) {
 }
 
 export const ROLE_LABELS = { reviewer: 'Reviewer', editor: 'Editor', editor_in_chief: 'Editor-in-Chief' }
+
+/** Where a word is, in the words administrators use. The first four are the path every word follows. */
+export const STAGES = [
+  ['submitted', 'With reviewers'], ['reviewed', 'With editors'], ['approved', 'Final approval'], ['published', 'Published'],
+]
+export const STAGE_LABELS = { ...Object.fromEntries(STAGES), draft: 'Draft', archived: 'Archived' }
+export const IN_REVIEW = ['submitted', 'reviewed', 'approved']
+
+export function plural(n, one, many = `${one}s`) {
+  return `${n} ${n === 1 ? one : many}`
+}
+
+/** "today", "yesterday", "5 days ago", then a plain date. */
+export function ago(value) {
+  if (!value) return ''
+  const day = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+  const days = Math.round((day(new Date()) - day(new Date(value))) / 86400000)
+  if (days <= 0) return 'today'
+  if (days === 1) return 'yesterday'
+  if (days < 31) return `${days} days ago`
+  return formatDate(value)
+}
+
+/** The first meaning of a definition: "To eat; to consume" becomes "to eat". */
+export function firstMeaning(text) {
+  return (text || '').split(/[;,.(/]/)[0].trim().toLowerCase()
+}

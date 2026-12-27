@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Lock, RotateCcw, Save } from 'lucide-react'
 import { api, fieldErrors, uploadFile } from '../api/client'
 import { useAuth } from '../context/AuthContext'
@@ -42,6 +42,7 @@ export default function EntryFormModal({ id, onClose, onSaved }) {
   const navigate = useNavigate()
   const toast = useToast()
   const { user } = useAuth()
+  const [params] = useSearchParams()
   currentUid = user?.id ?? 'anon'
   const myDialects = useFetch(() => api.get('/contributors/my-dialects/'), [])
   const loaded = useFetch(() => (isNew ? Promise.resolve(null) : api.get(`/workspace/entries/${id}/`)), [id])
@@ -59,7 +60,8 @@ export default function EntryFormModal({ id, onClose, onSaved }) {
   // Initialise from server, then overlay any unsaved local changes (refresh/close-safe).
   useEffect(() => {
     if (!isNew && !loaded.data) return
-    const base = isNew ? { ...EMPTY } : pick(loaded.data)
+    // Opened from "Words people are looking for": start with the word that was asked for.
+    const base = isNew ? { ...EMPTY, definition_en: params.get('meaning') || '', dialect: params.get('dialect') || '' } : pick(loaded.data)
     const local = readLocal(id)
     const editable = isNew || loaded.data?.is_editable
     if (editable && local && !same(local, base)) {

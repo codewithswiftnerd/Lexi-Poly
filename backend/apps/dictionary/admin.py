@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import ArchiveEntry, LexicalAudio, LexicalEntry, LexicalImage, Submission
+from .models import ArchiveEntry, LexicalAudio, LexicalEntry, LexicalImage, Submission, WordRequest
 
 
 class ImageInline(admin.TabularInline):
@@ -32,3 +32,10 @@ class SubmissionAdmin(admin.ModelAdmin):
 class ArchiveEntryAdmin(admin.ModelAdmin):
     list_display = ["entry", "reason", "previous_status", "archived_by", "created_at", "restored_at"]
     list_filter = ["reason"]
+
+
+@admin.register(WordRequest)
+class WordRequestAdmin(admin.ModelAdmin):
+    list_display = ["text", "dialect", "count", "status", "last_requested_at"]
+    list_filter = ["status", "dialect"]
+    search_fields = ["text"]

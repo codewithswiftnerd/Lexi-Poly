@@ -23,6 +23,11 @@ Pikamus lets communities document their languages through a structured, communit
 - Language → dialect → dictionary browsing. Dialects come from the database, never from frontend code.
 - Dictionary page per dialect: A–Z navigation (empty letters are dimmed), word list with filter, detail panel with collapsible sections, audio playback, images, contributor credit and previous/next navigation.
 - Shareable direct links: `/dictionary/jagoi/<word-slug>`.
+- **Compare dialects** (`/compare`): type a meaning and see how each dialect says it. Every word page also lists the words with the same first meaning in the other dialects.
+- **Practise** (`/practise`): ten questions made from published words, by reading or by listening, with meanings in English or Malay.
+- **Saved words** (`/saved`): kept on the visitor's device, no account needed.
+- **Today's word** on the homepage: the same word for everyone all day, preferring words with a recording.
+- **Ask for a word**: when a search finds nothing, a visitor can ask for the word. Contributors see the requests in their workspace, and administrators under **Admin → Requested words**. No personal data is stored.
 
 **Accounts**
 - Register (first name, last name, email, password), log in, log out, profile editing, password change.
@@ -36,7 +41,10 @@ Pikamus lets communities document their languages through a structured, communit
 - Submit selected complete drafts with a confirmation step. Submitted entries are locked, timestamped, grouped into a *Submission* and visible to administrators — **not** to the public.
 
 **Administrators**
-- Overview of pending work, users, contributor applications, submissions, entries, languages/dialects, archive and exports.
+- A separate full-width admin with a grouped menu that shows how much is waiting. On phones, the main pages are in a bar at the bottom.
+- Overview: what is waiting, where the words are on their way to publication, and what each dialect still lacks (recordings, IPA, part of speech, pictures, reviewers).
+- Find any word, person or page with Ctrl K. In the word editor, Ctrl S saves, unsaved changes are protected, and *Next word* follows the list you came from.
+- Select several words to publish or archive them together.
 - Edit any submitted or published entry, add **IPA** (with an IPA symbol palette) and **part of speech**, manage media.
 - Publish, archive (with reason, e.g. *rejected*) and restore. Archived and rejected entries are never deleted; every archive action keeps a snapshot.
 - Create, edit and deactivate language clusters and dialects.
@@ -52,7 +60,7 @@ Administrators appoint people by email under **Admin → Reviewers and editors**
 4. Editors also decide on *Be a Contributor* applications (two approvals, then the Editor-in-Chief), under *Applications*.
 5. Anything nobody decides on within a month (`EDITORIAL_WINDOW_DAYS`) is archived or rejected automatically by `python manage.py process_editorial_deadlines` (see section 5). This only happens in dialects that have reviewers or editors, so a dialect run by administrators alone never expires.
 
-Administrators can still publish or archive any word directly from **Admin → Entries**, so a new dialect works from day one with no reviewers at all.
+Administrators can still publish or archive any word directly from **Admin → Words**, so a new dialect works from day one with no reviewers at all.
 
 **Private libraries.** Untick *Show its words to the public* on a dialect (Admin → Languages) for a person documenting a dialect with no organisation behind them. Its words are hidden from the website, search and exports until you decide otherwise; the contributors and administrators still see them.
 
@@ -224,12 +232,12 @@ All endpoints are under `/api/`. Authenticated requests send `Authorization: Tok
 |---|---|
 | Auth | `POST auth/register/`, `POST auth/login/`, `POST auth/logout/`, `GET/PATCH auth/me/`, `POST auth/change-password/` |
 | Languages | `GET languages/clusters/`, `GET languages/dialects/`, `GET languages/dialects/<slug>/` |
-| Dictionary (public, published only) | `GET dictionary/entries/?dialect=&letter=&q=`, `GET dictionary/entries/<dialect>/<slug>/`, `GET dictionary/letters/?dialect=`, `GET dictionary/suggest/?q=&dialect=`, `GET dictionary/search/?q=&dialect=` |
+| Dictionary (public, published only) | `GET dictionary/entries/?dialect=&letter=&q=`, `GET dictionary/entries/<dialect>/<slug>/`, `GET dictionary/letters/?dialect=`, `GET dictionary/suggest/?q=&dialect=`, `GET dictionary/search/?q=&dialect=`, `GET dictionary/compare/?q=`, `GET dictionary/today/`, `GET dictionary/cards/?dialect=` or `?ids=`, `POST dictionary/requests/` |
 | Contributors | `GET/POST contributors/applications/`, `GET contributors/my-dialects/` |
-| Workspace (approved contributors) | `GET/POST workspace/entries/`, `GET/PATCH/DELETE workspace/entries/<id>/`, `POST workspace/entries/<id>/images/`, `POST workspace/entries/<id>/audio/`, `PATCH/DELETE workspace/images/<id>/`, `PATCH/DELETE workspace/audio/<id>/`, `POST workspace/submit/`, `GET workspace/submissions/`, `GET workspace/summary/` |
+| Workspace (approved contributors) | `GET/POST workspace/entries/`, `GET/PATCH/DELETE workspace/entries/<id>/`, `POST workspace/entries/<id>/images/`, `POST workspace/entries/<id>/audio/`, `PATCH/DELETE workspace/images/<id>/`, `PATCH/DELETE workspace/audio/<id>/`, `POST workspace/submit/`, `GET workspace/submissions/`, `GET workspace/summary/`, `GET workspace/wanted/` |
 | Reviewers (`editorial/review/`) | `GET queue/`, `GET entries/<id>/`, `POST entries/<id>/decision/` |
 | Editors and Editor-in-Chief (`editorial/editor/`) | `GET summary/`, `GET for-review/`, `GET for-final/`, `GET/PATCH entries/<id>/`, `POST entries/<id>/{decision,final,restore}/`, `GET archive/`, `GET applications/`, `POST applications/<id>/{decision,final}/` |
-| Admin (staff only) | `stats/`, `users/`, `applications/`, `applications/<id>/decision/`, `submissions/`, `entries/`, `entries/<id>/`, `entries/<id>/{publish,archive,restore}/`, `entries/bulk/`, `clusters/`, `dialects/`, `archive/`, `roles/`, `roles/<id>/`, `exports/templates/`, `exports/pdf/`, `exports/docx/`, `exports/data/` |
+| Admin (staff only) | `stats/`, `overview/`, `requests/`, `requests/<id>/`, `entries/<id>/neighbours/`, `users/`, `applications/`, `applications/<id>/decision/`, `submissions/`, `entries/`, `entries/<id>/`, `entries/<id>/{publish,archive,restore}/`, `entries/bulk/`, `clusters/`, `dialects/`, `archive/`, `roles/`, `roles/<id>/`, `exports/templates/`, `exports/pdf/`, `exports/docx/`, `exports/data/` |
 
 Errors are always JSON: `{"detail": "...", "errors": {"field": ["..."]}}`.
 

@@ -10,8 +10,14 @@ from rest_framework.views import APIView
 from apps.accounts.permissions import IsApprovedContributor
 
 from . import services
-from .models import EntryStatus, LexicalAudio, LexicalEntry, LexicalImage, Submission
-from .serializers import AudioSerializer, ImageSerializer, SubmissionSerializer, WorkspaceEntrySerializer
+from .models import EntryStatus, LexicalAudio, LexicalEntry, LexicalImage, Submission, WordRequest
+from .serializers import (
+    AudioSerializer,
+    ImageSerializer,
+    SubmissionSerializer,
+    WordRequestSerializer,
+    WorkspaceEntrySerializer,
+)
 
 
 def own_entries(user):
@@ -181,3 +187,16 @@ class MySubmissionsView(generics.ListAPIView):
 
     def get_queryset(self):
         return Submission.objects.filter(contributor=self.request.user).select_related("contributor").prefetch_related("entries__dialect")
+
+
+class WantedWordsView(APIView):
+    """Words visitors asked for, limited to the dialects this contributor may write in."""
+
+    permission_classes = [IsApprovedContributor]
+
+    def get(self, request):
+        qs = WordRequest.objects.filter(status=WordRequest.Status.OPEN).select_related("dialect")
+        if not request.user.is_platform_admin:
+            mine = request.user.contributor_applications.filter(status="approved").values("dialect_id")
+            qs = qs.filter(Q(dialect__isnull=True) | Q(dialect_id__in=mine))
+        return Response(WordRequestSerializer(qs[:12], many=True).data)

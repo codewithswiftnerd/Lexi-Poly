@@ -128,9 +128,9 @@ export default function DictionaryPage() {
   return (
     <div className="container-page py-6 sm:py-10">
       <div className="mb-5">
-        <Link to="/languages" className="text-xs font-semibold uppercase tracking-[0.1em] text-forest-600 hover:underline">{d?.cluster_name || 'Dictionary'}</Link>
+        <Link to="/languages" className="text-[15px] text-ink-muted hover:underline">{d?.cluster_name || 'Dictionary'}</Link>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">{d?.name || ' '}</h1>
-        {d && <p className="mt-1 text-sm text-ink-muted">{d.entry_count} published {d.entry_count === 1 ? 'word' : 'words'}</p>}
+        {d && <p className="mt-1 text-[15px] text-ink-muted">{d.entry_count} published {d.entry_count === 1 ? 'word' : 'words'}{d.entry_count > 3 && <>. <Link to={`/practise?dialect=${d.slug}`} className="text-forest-700 underline underline-offset-4">Practise them</Link></>}</p>}
       </div>
 
       <div className="sticky top-16 z-20 -mx-4 mb-6 bg-paper/95 px-4 py-2 backdrop-blur-sm sm:mx-0 sm:px-0">

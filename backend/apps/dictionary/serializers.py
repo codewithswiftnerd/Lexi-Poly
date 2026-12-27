@@ -4,7 +4,7 @@ from rest_framework import serializers
 from apps.contributors.models import ContributorApplication
 from apps.languages.models import Dialect
 
-from .models import ArchiveEntry, EntryStatus, LexicalAudio, LexicalEntry, LexicalImage, Submission
+from .models import ArchiveEntry, EntryStatus, LexicalAudio, LexicalEntry, LexicalImage, Submission, WordRequest
 
 
 def absolute_url(request, file_field):
@@ -171,6 +171,7 @@ class SubmissionSerializer(serializers.ModelSerializer):
             {
                 "id": e.id, "headword": e.headword, "slug": e.slug, "status": e.status,
                 "dialect": e.dialect.slug, "dialect_name": e.dialect.name,
+                "definition_en": e.definition_en[:140], "ipa": e.ipa, "part_of_speech": e.part_of_speech,
             }
             for e in obj.entries.all()
         ]
@@ -265,3 +266,13 @@ class AdminArchiveListSerializer(ArchiveRecordSerializer):
             "id": e.id, "headword": e.headword, "status": e.status,
             "dialect": e.dialect.slug, "dialect_name": e.dialect.name,
         }
+
+
+class WordRequestSerializer(serializers.ModelSerializer):
+    dialect = serializers.CharField(source="dialect.slug", default=None, read_only=True)
+    dialect_name = serializers.CharField(source="dialect.name", default=None, read_only=True)
+
+    class Meta:
+        model = WordRequest
+        fields = ["id", "text", "dialect", "dialect_name", "count", "status", "last_requested_at", "created_at"]
+        read_only_fields = ["id", "text", "count", "last_requested_at", "created_at"]
