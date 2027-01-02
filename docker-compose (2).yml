@@ -1,0 +1,14 @@
+# Local PostgreSQL for development: `docker compose up -d db`
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: lexipoly
+      POSTGRES_USER: lexipoly
+      POSTGRES_PASSWORD: lexipoly
+    ports:
+      - "5432:5432"
+    volumes:
+      - lexipoly_pg:/var/lib/postgresql/data
+volumes:
+  lexipoly_pg:
